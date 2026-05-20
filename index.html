@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservasi Kopi Insight</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { black: '#1A1A1A', gold: '#C9A96E', cream: '#FAF8F5', gray: '#8A8A8A' }
+          },
+          letterSpacing: { tighter: '-0.04em', tight: '-0.02em' }
+        }
+      }
+    }
+  </script>
+  <style>
+    .info-trigger { cursor: pointer; transition: all .2s ease; }
+    .info-trigger:hover { transform: translateY(-4px); }
+    .lightbox-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .3s ease; padding: 1.5rem; }
+    .lightbox-overlay.active { opacity: 1; pointer-events: all; }
+    .lightbox-content { background: #fff; border-radius: 0.5rem; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; transform: scale(0.9); transition: transform .3s ease; }
+    .lightbox-overlay.active .lightbox-content { transform: scale(1); }
+    .lightbox-img { width: 100%; height: 300px; object-fit: cover; border-radius: 0.5rem 0.5rem 0 0; }
+    .hero-slideshow { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-slideshow img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: heroFade 24s infinite; }
+    .hero-slideshow img:nth-child(1) { animation-delay: 0s; }
+    .hero-slideshow img:nth-child(2) { animation-delay: 4s; }
+    .hero-slideshow img:nth-child(3) { animation-delay: 8s; }
+    .hero-slideshow img:nth-child(4) { animation-delay: 12s; }
+    .hero-slideshow img:nth-child(5) { animation-delay: 16s; }
+    .hero-slideshow img:nth-child(6) { animation-delay: 20s; }
+    @keyframes heroFade { 0% { opacity: 0; } 5% { opacity: 1; } 25% { opacity: 1; } 30% { opacity: 0; } 100% { opacity: 0; } }
+    .nav-logo { height: 36px; width: auto; object-fit: contain; }
+    .wa-link-nav { color: #1A1A1A !important; }
+    .map-branch-btn{transition:all .2s ease}.map-branch-btn:hover{border-color:var(--color-gold);color:var(--color-gold)}.map-branch-btn.active{background:var(--color-black);color:#fff;border-color:var(--color-black)}
+    :root { --color-black:#1A1A1A; --color-gold:#C9A96E; --color-cream:#FAF8F5; }
+    body { font-family:'Montserrat',sans-serif; -webkit-font-smoothing:antialiased; background:var(--color-cream); color:var(--color-black); scroll-behavior:smooth; }
+    .font-serif { font-family:'Cormorant Garamond',serif; }
+    .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes scaleIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+    @keyframes cartBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+    @keyframes waPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.3)}50%{box-shadow:0 0 0 8px rgba(37,211,102,0)}}
+    .animate-fade-up{animation:fadeUp 1s ease-out forwards}
+    .animate-slide-down{animation:slideDown .4s ease-out forwards}
+    .animate-scale-in{animation:scaleIn .3s ease-out forwards}
+    .delay-100{animation-delay:.1s}.delay-200{animation-delay:.2s}.delay-300{animation-delay:.3s}.delay-500{animation-delay:.5s}
+    .gold-line{background:linear-gradient(90deg,transparent,var(--color-gold),transparent);height:1px}
+    .time-slot{transition:all .2s ease}.time-slot:hover{border-color:var(--color-gold);color:var(--color-gold)}
+    .time-slot.active{background:var(--color-black);color:#fff;border-color:var(--color-black)}.time-slot.active:hover{background:var(--color-black);color:#fff}
+    .counter-btn{transition:all .2s ease}.counter-btn:hover{background:var(--color-black);color:#fff}.counter-btn:active{transform:scale(.9)}
+    .toast-enter{animation:slideDown .4s ease-out forwards}.toast-exit{animation:fadeUp .3s ease-in reverse forwards}
+    .modal-backdrop{animation:fadeIn .3s ease-out forwards}
+    .reveal{opacity:0;transform:translateY(20px);transition:all .8s ease-out}.reveal.visible{opacity:1;transform:translateY(0)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--color-gold)!important}
+    input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.5}input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:1}
+    .end-time-section{max-height:0;overflow:hidden;transition:max-height .4s ease,opacity .3s ease,margin .3s ease;opacity:0;margin-top:0}
+    .end-time-section.open{max-height:300px;opacity:1;margin-top:1.5rem}
+    .wa-pulse{animation:waPulse 2s ease-in-out infinite}
+    .cart-bounce{animation:cartBounce .3s ease}
+    .menu-cat-btn{transition:all .2s ease}.menu-cat-btn.active{background:var(--color-black);color:#fff;border-color:var(--color-black)}
+    .menu-card{transition:all .2s ease}.menu-card:hover{box-shadow:0 4px 15px rgba(0,0,0,.08)}
+    .add-btn{transition:all .15s ease}.add-btn:hover{background:var(--color-black);color:#fff}.add-btn:active{transform:scale(.92)}
+    .qty-btn{transition:all .15s ease}.qty-btn:hover{background:var(--color-black);color:#fff}.qty-btn:active{transform:scale(.85)}
+    .branch-card{transition:all .25s ease;cursor:pointer}
+    .branch-card:hover{border-color:var(--color-gold);box-shadow:0 4px 20px rgba(0,0,0,.08)}
+    .branch-card.selected{border-color:var(--color-black);box-shadow:0 0 0 2px var(--color-black)}
+    .branch-card.selected .branch-check{opacity:1;transform:scale(1)}
+    .branch-check{opacity:0;transform:scale(0);transition:all .2s ease}
+    .rek-box{background:linear-gradient(135deg,#f8f6f3 0%,#f0ede8 100%);border:1px dashed var(--color-gold);position:relative;overflow:hidden}
+    .rek-box::before{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(201,169,110,.06) 0%,transparent 70%);pointer-events:none}
+    .copy-btn{transition:all .15s ease}.copy-btn:hover{background:var(--color-black);color:#fff}.copy-btn:active{transform:scale(.92)}
+  </style>
+</head>
+<body>
+
+<div id="toastContainer" class="fixed top-20 right-6 z-[100] flex flex-col gap-3"></div>
+
+<!-- Modal -->
+<div id="confirmModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="animate-scale-in relative bg-white rounded-lg p-8 md:p-10 max-w-md w-full shadow-lg z-10 max-h-[92vh] overflow-y-auto">
+    <button onclick="closeModal()" class="absolute top-4 right-4 text-brand-gray hover:text-brand-black transition-colors duration-150"><iconify-icon icon="lucide:x" width="20"></iconify-icon></button>
+    <div class="text-center">
+      <div class="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-5"><iconify-icon icon="lucide:check" width="28" class="text-green-600"></iconify-icon></div>
+      <h3 class="font-serif text-2xl font-light tracking-tight mb-2">Reservasi Dikonfirmasi</h3>
+      <p class="text-sm text-brand-gray leading-relaxed mb-6">Detail reservasi Anda telah kami terima. Silakan lakukan pembayaran ke rekening berikut.</p>
+      <div id="modalDetails" class="text-left bg-brand-cream rounded-lg p-5 mb-5 space-y-3 text-sm"></div>
+      <div id="modalPayment" class="text-left mb-5"></div>
+      <button onclick="sendToWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-medium tracking-wide py-3.5 rounded-md transition-colors duration-150 flex items-center justify-center gap-2.5 mb-3 wa-pulse">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Kirim Bukti Transfer via WhatsApp
+      </button>
+      <button onclick="closeModal()" class="w-full border border-black/10 text-brand-black text-sm font-medium tracking-wide py-3 rounded-md hover:bg-black/5 transition-colors duration-150">Kembali ke Beranda</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav class="fixed top-0 left-0 right-0 z-50 h-16 border-b border-black/5" style="background:rgba(250,248,245,.8);backdrop-filter:blur(12px)">
+  <div class="max-w-7xl mx-auto h-full px-6 flex items-center justify-between">
+    <img src="kopi insight.jpg" alt="Kopi Insight Logo" class="nav-logo">
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#beranda" class="text-xs font-normal tracking-widest uppercase text-brand-black/80 hover:text-brand-gold transition-colors duration-150">Beranda</a>
+      <a href="#reservasi" class="text-xs font-normal tracking-widest uppercase text-brand-black/80 hover:text-brand-gold transition-colors duration-150">Reservasi</a>
+      <a href="#galeri" class="text-xs font-normal tracking-widest uppercase text-brand-black/80 hover:text-brand-gold transition-colors duration-150">Galeri</a>
+      <a href="#kontak" class="text-xs font-normal tracking-widest uppercase text-brand-black/80 hover:text-brand-gold transition-colors duration-150">Kontak</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="https://wa.me/6285173274411?text=Halo%20admin%2C%20saya%20ingin%20bertanya." target="_blank" rel="noopener" class="wa-link-nav hidden md:flex items-center gap-2 text-xs tracking-wide hover:text-[#25D366] transition-colors duration-150"></a>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        +62-8517-3274-411
+      </a>
+      <button class="md:hidden text-brand-black" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')"><iconify-icon icon="lucide:menu" width="22"></iconify-icon></button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-black/5 absolute top-16 left-0 right-0 animate-slide-down">
+    <div class="px-6 py-6 flex flex-col gap-4">
+      <a href="#beranda" onclick="this.closest('#mobileMenu').classList.add('hidden')" class="text-xs font-normal tracking-widest uppercase text-brand-black/80">Beranda</a>
+      <a href="#reservasi" onclick="this.closest('#mobileMenu').classList.add('hidden')" class="text-xs font-normal tracking-widest uppercase text-brand-black/80">Reservasi</a>
+      <a href="#galeri" onclick="this.closest('#mobileMenu').classList.add('hidden')" class="text-xs font-normal tracking-widest uppercase text-brand-black/80">Galeri</a>
+      <a href="#kontak" onclick="this.closest('#mobileMenu').classList.add('hidden')" class="text-xs font-normal tracking-widest uppercase text-brand-black/80">Kontak</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="beranda" class="relative h-[85vh] flex items-center justify-center overflow-hidden">
+  <div class="hero-slideshow">
+  <!-- Ganti link src dibawah dengan foto portrait terbaik tiap cabang kamu -->
+  <img src="https://z-cdn-media.chatglm.cn/files/0d53a9f9-dd44-4018-aedd-912a95846551.jpg?auth_key=1878089513-1cc3ec888e014c10935392ae6a074b2a-0-9014aa5bba0c6ff08ab460586b2c1013" alt="Baros Cimahi">
+  <img src="https://z-cdn-media.chatglm.cn/files/cb1ba64a-bbd5-4243-b8af-6a4416f80f83.jpg?auth_key=1878089513-5ccd5c6587184832b24877e9da434305-0-84959224c9eb26101d328373690bb27d" alt="Soreang">
+  <img src="https://z-cdn-media.chatglm.cn/files/2a5d09c6-66b5-449a-a923-b744480d16ef.jpg?auth_key=1878090395-84445c03d8ef4cd9ab1fc7dd84487e5f-0-86eaa8fa12339c8caa87b4d5a3ecce4d" alt="Mustika Jaya">
+  <img src="https://z-cdn-media.chatglm.cn/files/8c9c9e59-c566-464c-9081-e85125d10418.jpg?auth_key=1878089513-bdc1c96ecc9f4ec8a696aeb4d56c2c4f-0-fc1d2da9f00ec74d011855857aeeadd2" alt="Jati Asih">
+  <img src="https://z-cdn-media.chatglm.cn/files/154ac16b-9d52-498f-9b62-ddb6a2332520.jpg?auth_key=1878089513-72a7d97e9c6048649512f7187bdbb018-0-8b7c1b4cf0cd3577ce011ba3bf83afad" alt="Agus Salim">
+  <img src="https://z-cdn-media.chatglm.cn/files/aa2512cb-9de1-4f22-aa8a-23b4f3128fdb.jpg?auth_key=1878089513-bbe49a26fb0542579187a416b035dcb1-0-798ebfe9d715ca77e4da1cc92031a198" alt="Baleendah">
+</div>
+  <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+  <div class="relative z-10 text-center px-6 max-w-3xl">
+    <p class="animate-fade-up text-xs font-normal tracking-[0.2em] uppercase text-white/70 mb-4" style="opacity:0">Pengalaman Kuliner Premium</p>
+    <h1 class="animate-fade-up delay-100 font-serif text-4xl md:text-6xl lg:text-7xl font-light tracking-tight text-white leading-tight" style="opacity:0">Halo Sahabat Insight<br><span class="text-brand-gold">Selamat Datang</span></h1>
+    <p class="animate-fade-up delay-200 text-sm text-white/70 font-light leading-relaxed mt-6 max-w-lg mx-auto" style="opacity:0">Nikmati hidangan kelas dunia dalam suasana yang mewah dan intim.</p>
+    <div class="animate-fade-up delay-300 mt-8 flex flex-col sm:flex-row items-center justify-center gap-4" style="opacity:0">
+      <a href="#reservasi" class="bg-white text-brand-black text-sm font-medium tracking-wide px-8 py-3 rounded-md hover:bg-white/90 transition-colors duration-150 flex items-center gap-2"><iconify-icon icon="lucide:calendar" width="16"></iconify-icon> Buat Reservasi</a>
+      <a href="#galeri" class="text-white text-sm font-medium tracking-wide px-8 py-3 rounded-md border border-white/30 hover:bg-white/10 transition-colors duration-150">Lihat Galeri</a>
+    </div>
+  </div>
+</section>
+
+<!-- Info Strip -->
+<section class="bg-white border-b border-black/5">
+  <section class="bg-white border-b border-black/5">
+  <div class="max-w-7xl mx-auto px-6 py-10 md:py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <!-- Hiburan -->
+      <div class="reveal info-trigger text-center" onclick="openLightbox('Hiburan', 'Nikmati live music terbaik dari musisi pilihan di setiap cabang Kopi Insight untuk menemani waktu santai Anda.', 'https://picsum.photos/seed/live-music-cafe/600/400.jpg')">
+        <iconify-icon icon="lucide:music" width="24" class="text-brand-gold mb-3"></iconify-icon>
+        <p class="text-xs tracking-widest uppercase text-brand-gray mb-1">Hiburan</p>
+        <p class="text-sm font-medium">Live Music Terbaik</p>
+      </div>
+      <!-- Parkiran -->
+      <div class="reveal info-trigger text-center" style="transition-delay:.1s" onclick="openLightbox('Parkiran', 'Setiap cabang kami menyediakan area parkir yang luas, aman, dan nyaman untuk kendaraan roda dua maupun roda empat.', 'https://picsum.photos/seed/safe-parking-lot/600/400.jpg')">
+        <iconify-icon icon="lucide:car" width="24" class="text-brand-gold mb-3"></iconify-icon>
+        <p class="text-xs tracking-widest uppercase text-brand-gray mb-1">Parkiran</p>
+        <p class="text-sm font-medium">Parkir Luas & Aman</p>
+      </div>
+      <!-- Rating -->
+      <div class="reveal info-trigger text-center" style="transition-delay:.2s" onclick="openLightbox('Rating Google', 'Kepuasan pelanggan adalah prioritas utama kami. Berikut beberapa ulasan terbaik dari pelanggan setia Kopi Insight.', null, true)">
+        <iconify-icon icon="lucide:star" width="24" class="text-brand-gold mb-3"></iconify-icon>
+        <p class="text-xs tracking-widest uppercase text-brand-gray mb-1">Rating</p>
+        <p class="text-sm font-medium">4.9 / 5.0</p>
+      </div>
+      <!-- Cabang -->
+      <div class="reveal info-trigger text-center" style="transition-delay:.3s" onclick="openLightbox('6 Lokasi Cabang', 'Temukan pengalaman kuliner premium Kopi Insight tersebar di Cimahi, Bandung, dan Bekasi.', null, false, true)">
+        <iconify-icon icon="lucide:map-pin" width="24" class="text-brand-gold mb-3"></iconify-icon>
+        <p class="text-xs tracking-widest uppercase text-brand-gray mb-1">Cabang</p>
+        <p class="text-sm font-medium">6 Lokasi</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tambahkan HTML Lightbox ini tepat di BAWAH kode </section> Info Strip di atas -->
+<div id="lightboxOverlay" class="lightbox-overlay" onclick="closeLightbox(event)">
+  <div class="lightbox-content" onclick="event.stopPropagation()">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="" style="display:none;">
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="lightboxTitle" class="font-serif text-xl font-light tracking-tight"></h3>
+        <button onclick="closeLightbox()" class="text-brand-gray hover:text-brand-black transition-colors"><iconify-icon icon="lucide:x" width="20"></iconify-icon></button>
+      </div>
+      <p id="lightboxDesc" class="text-sm text-brand-gray font-light leading-relaxed mb-4"></p>
+      <div id="lightboxBody"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- Reservation Form -->
+<section id="reservasi" class="py-16 md:py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal text-center mb-14">
+      <p class="text-xs font-normal tracking-[0.2em] uppercase text-brand-gold mb-3">Pesan Sekarang</p>
+      <h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight mb-4">Buat Reservasi Anda</h2>
+      <div class="gold-line w-24 mx-auto mb-4"></div>
+      <p class="text-sm text-brand-gray font-light leading-relaxed max-w-md mx-auto">Pilih cabang, reservasi meja, pilih menu, dan konfirmasi — semua dalam satu tempat.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-12 lg:gap-16">
+      <div class="lg:col-span-3 reveal">
+        <form id="reservationForm" onsubmit="handleSubmit(event)" class="bg-white rounded-lg shadow-sm border border-black/5 overflow-hidden">
+
+          <div class="px-6 md:px-8 pt-6 md:pt-8 pb-0">
+            <div class="flex items-center gap-1 mb-6">
+              <div id="stepInd1" class="flex items-center gap-1.5">
+                <span class="step-num w-7 h-7 rounded-full bg-brand-black text-white text-xs flex items-center justify-center font-medium">1</span>
+                <span class="step-label text-xs font-medium tracking-wide hidden sm:inline">Cabang</span>
+              </div>
+              <div class="flex-1 h-px bg-black/10 mx-1"></div>
+              <div id="stepInd2" class="flex items-center gap-1.5 opacity-40">
+                <span class="step-num w-7 h-7 rounded-full bg-black/10 text-brand-black text-xs flex items-center justify-center font-medium">2</span>
+                <span class="step-label text-xs font-medium tracking-wide text-brand-gray hidden sm:inline">Meja</span>
+              </div>
+              <div class="flex-1 h-px bg-black/10 mx-1"></div>
+              <div id="stepInd3" class="flex items-center gap-1.5 opacity-40">
+                <span class="step-num w-7 h-7 rounded-full bg-black/10 text-brand-black text-xs flex items-center justify-center font-medium">3</span>
+                <span class="step-label text-xs font-medium tracking-wide text-brand-gray hidden sm:inline">Menu</span>
+              </div>
+              <div class="flex-1 h-px bg-black/10 mx-1"></div>
+              <div id="stepInd4" class="flex items-center gap-1.5 opacity-40">
+                <span class="step-num w-7 h-7 rounded-full bg-black/10 text-brand-black text-xs flex items-center justify-center font-medium">4</span>
+                <span class="step-label text-xs font-medium tracking-wide text-brand-gray hidden sm:inline">Data Reservasi</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 1 -->
+          <div id="step1" class="px-6 md:px-8 pb-6 md:pb-8">
+            <p class="text-xs text-brand-gray mb-5">Pilih cabang tempat Anda ingin menikmati hidangan kami.</p>
+            <div id="branchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <p id="branchError" class="text-xs text-red-500 mt-3 hidden">Silakan pilih cabang terlebih dahulu.</p>
+            <button type="button" onclick="goToStep(2)" class="w-full mt-6 bg-brand-black text-white text-sm font-medium tracking-wide py-3 rounded-md hover:bg-brand-black/90 transition-colors duration-150 flex items-center justify-center gap-2">Selanjutnya<iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon></button>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="step2" class="hidden px-6 md:px-8 pb-6 md:pb-8">
+            <div class="flex items-center gap-2 mb-6 p-3 bg-brand-cream rounded-lg">
+              <iconify-icon icon="lucide:map-pin" width="16" class="text-brand-gold shrink-0"></iconify-icon>
+              <p id="selectedBranchLabel" class="text-xs font-medium text-brand-black"></p>
+              <button type="button" onclick="goToStep(1)" class="ml-auto text-xs text-brand-gold hover:underline shrink-0">Ubah</button>
+            </div>
+            <div class="mb-6">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-2">Tanggal Reservasi *</label>
+              <input type="date" id="resDate" required class="w-full border border-black/10 rounded-md px-4 py-3 text-sm font-light transition-colors duration-150" min="">
+            </div>
+            <div class="mb-0">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-3">Jam Mulai *</label>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2" id="startTimeSlots">
+               </div>
+              <input type="hidden" id="resStartTime" required>
+              <p id="timeError" class="text-xs text-red-500 mt-1.5 hidden">Silakan pilih jam mulai</p>
+            </div>
+            <div id="endTimeSection" class="end-time-section">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-3">Jam Selesai * <span id="durationBadge" class="ml-2 inline-flex items-center gap-1 bg-brand-cream text-brand-gold px-2 py-0.5 rounded text-[10px] font-medium tracking-wide"></span></label>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2" id="endTimeSlots"></div>
+              <input type="hidden" id="resEndTime" required>
+              <p id="endTimeError" class="text-xs text-red-500 mt-1.5 hidden">Silakan pilih jam selesai</p>
+            </div>
+            <div class="mb-6 mt-6">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-3">Jumlah Tamu *</label>
+              <div class="flex items-center gap-4">
+                <button type="button" class="counter-btn w-10 h-10 rounded-full border border-black/10 flex items-center justify-center text-brand-black" onclick="changeGuests(-1)"><iconify-icon icon="lucide:minus" width="16"></iconify-icon></button>
+                <span id="guestCount" class="text-2xl font-serif font-light w-12 text-center">5</span>
+                <button type="button" class="counter-btn w-10 h-10 rounded-full border border-black/10 flex items-center justify-center text-brand-black" onclick="changeGuests(1)"><iconify-icon icon="lucide:plus" width="16"></iconify-icon></button>
+                <span class="text-xs text-brand-gray ml-2">orang</span>
+              </div>
+            </div>
+            <div class="mb-8">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-3">Area Makan</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="relative cursor-pointer"><input type="radio" name="area" value="indoor" class="peer sr-only" checked><div class="border border-black/10 rounded-md p-4 text-center transition-all duration-200 peer-checked:border-brand-black peer-checked:bg-brand-black/5"><iconify-icon icon="lucide:home" width="20" class="text-brand-gray mb-2"></iconify-icon><p class="text-xs font-medium">Indoor/Room VIP</p></div></label>
+                <label class="relative cursor-pointer"><input type="radio" name="area" value="outdoor" class="peer sr-only"><div class="border border-black/10 rounded-md p-4 text-center transition-all duration-200 peer-checked:border-brand-black peer-checked:bg-brand-black/5"><iconify-icon icon="lucide:trees" width="20" class="text-brand-gray mb-2"></iconify-icon><p class="text-xs font-medium">Outdoor</p></div></label>
+                <label class="relative cursor-pointer"><input type="radio" name="area" value="private" class="peer sr-only"><div class="border border-black/10 rounded-md p-4 text-center transition-all duration-200 peer-checked:border-brand-black peer-checked:bg-brand-black/5"><iconify-icon icon="lucide:lock" width="20" class="text-brand-gray mb-2"></iconify-icon><p class="text-xs font-medium">Meeting Room</p></div></label>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button type="button" onclick="goToStep(1)" class="flex-1 border border-black/10 text-brand-black text-sm font-medium tracking-wide py-3 rounded-md hover:bg-black/5 transition-colors duration-150 flex items-center justify-center gap-2"><iconify-icon icon="lucide:arrow-left" width="16"></iconify-icon> Kembali</button>
+              <button type="button" onclick="goToStep(3)" class="flex-[2] bg-brand-black text-white text-sm font-medium tracking-wide py-3 rounded-md hover:bg-brand-black/90 transition-colors duration-150 flex items-center justify-center gap-2">Lanjutkan Pilih Menu <iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon></button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="step3" class="px-6 md:px-8 pb-6 md:pb-8 hidden overflow-hidden">
+            <div class="px-1 md:px-8 pb-4 overflow-hidden">
+              <div class="gap-2 overflow-x-auto no-scrollbar pb-4 mb-4" style="max-width:calc(100% - 0px)">
+                <button type="button" class="menu-cat-btn active whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('semua',this)">🍽 Semua</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('main-course',this)">🍗 Main Course</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('rice-bowl',this)">🍚 Rice bowl</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('noodle',this)">🍜 Mie</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('pasta',this)">🍝 Pasta</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('cemilan',this)">🍟 Cemilan</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('dimsum',this)">🥟 Dimsum</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('pizza',this)">🍕 Pizza</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('pastry',this)">🥐 Pastry</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('slice-cake',this)">🍰 Slice Cake</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('coffee',this)">☕ Coffee</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('flavour-latte',this)">🥛 Flavour Latte</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('signature-coffee',this)">⭐ Signature Coffee</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('frappe',this)">🧊 Frappe</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('bottle-signature',this)">🍶 Bottle Signature</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('manual-brew',this)">☕ Manual Brew</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('milk-based',this)">🥛 Milk Based</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('milk-blend',this)">🥤 Milk Blend</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('casei-milk',this)">🥛 Casei Milk</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('mojito',this)">🍹 Mojito</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('tea',this)">🫖 Tea</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('new-menu',this)">🆕 New Menu</button>
+                <button type="button" class="menu-cat-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide" onclick="filterMenu('burnt-cheesecake',this)">🧀 Burnt Cheesecake</button>
+              </div>
+              <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[400px] overflow-y-auto no-scrollbar pr-1"></div>
+              <div id="menuEmpty" class="hidden text-center py-10"><iconify-icon icon="lucide:utensils" width="32" class="text-brand-gray/30 mb-3"></iconify-icon><p class="text-sm text-brand-gray">Tidak ada menu di kategori ini.</p></div>
+            </div>
+            <div class="hidden lg:block border-t border-black/5 px-6 md:px-8 py-5 bg-brand-cream/50">
+              <div class="flex items-center justify-between mb-3"><h4 class="text-sm font-medium flex items-center gap-2"><iconify-icon icon="lucide:shopping-bag" width="16" class="text-brand-gold"></iconify-icon> Keranjang</h4><span id="cartCountDesktop" class="text-xs text-brand-gray">0 item</span></div>
+              <div id="cartDesktop" class="space-y-1 max-h-[180px] overflow-y-auto no-scrollbar mb-3"></div>
+              <div id="cartEmptyDesktop" class="text-center py-3"><p class="text-xs text-brand-gray">Belum ada pesanan. Bisa pesan langsung di tempat.</p></div>
+              <div id="cartTotalDesktop" class="hidden pt-3 border-t border-black/10 space-y-1.5"><div class="flex items-center justify-between"><span class="text-xs text-brand-gray">Subtotal</span><span id="cartSubtotalDesktop" class="text-xs font-medium"></span></div><div class="flex items-center justify-between"><span class="text-xs text-brand-gray">Service (5%)</span><span id="cartServiceDesktop" class="text-xs font-medium"></span></div><div class="flex items-center justify-between"><span class="text-xs text-brand-gray">Pajak (10%)</span><span id="cartTaxDesktop" class="text-xs font-medium"></span></div><div class="flex items-center justify-between pt-2 border-t border-black/5"><span class="text-sm font-medium">Grand Total</span><span id="cartTotalAmountDesktop" class="text-lg font-serif text-brand-gold"></span></div></div>
+            </div>
+            <div class="px-6 md:px-8 pb-6 md:pb-8 flex flex-col sm:flex-row gap-3">
+              <button type="button" onclick="goToStep(2)" class="flex-1 border border-black/10 text-brand-black text-sm font-medium tracking-wide py-3 rounded-md hover:bg-black/5 transition-colors duration-150 flex items-center justify-center gap-2"><iconify-icon icon="lucide:arrow-left" width="16"></iconify-icon> Kembali</button>
+              <button type="button" onclick="goToStep(4)" class="flex-[2] bg-brand-black text-white text-sm font-medium tracking-wide py-3 rounded-md hover:bg-brand-black/90 transition-colors duration-150 flex items-center justify-center gap-2">Lanjutkan Isi Data <iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon></button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div id="step4" class="hidden px-6 md:px-8 pb-6 md:pb-8">
+            <div class="mb-6">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-2">Nama Lengkap *</label>
+              <input type="text" id="resName" required placeholder="Contoh: Budi Santoso" class="w-full border border-black/10 rounded-md px-4 py-3 text-sm font-light transition-colors duration-150 placeholder:text-brand-gray/50">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div><label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-2">Email *</label><input type="email" id="resEmail" required placeholder="email@contoh.com" class="w-full border border-black/10 rounded-md px-4 py-3 text-sm font-light transition-colors duration-150 placeholder:text-brand-gray/50"></div>
+              <div><label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-2">No. WhatsApp *</label><input type="tel" id="resPhone" required placeholder="08xx-xxxx-xxxx" class="w-full border border-black/10 rounded-md px-4 py-3 text-sm font-light transition-colors duration-150 placeholder:text-brand-gray/50"></div>
+            </div>
+            <div class="mb-6">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-2">Acara (Opsional)</label>
+              <select id="resOccasion" class="w-full border border-black/10 rounded-md px-4 py-3 text-sm font-light transition-colors duration-150 text-brand-gray">
+                <option value="">Pilih acara...</option><option value="ulang-tahun">Ulang Tahun</option><option value="anniversary">Anniversary</option><option value="bisnis">Pertemuan Bisnis</option><option value="romantis">Makan Malam Romantis</option><option value="keluarga">Kumpul Keluarga</option><option value="lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="mb-8">
+              <label class="block text-xs font-medium tracking-wide uppercase text-brand-gray mb-2">Permintaan Khusus</label>
+              <textarea id="resNotes" rows="3" placeholder="Alergi makanan, kursi anak, dekorasi, dll." class="w-full border border-black/10 rounded-md px-4 py-3 text-sm font-light transition-colors duration-150 placeholder:text-brand-gray/50 resize-none"></textarea>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button type="button" onclick="goToStep(3)" class="flex-1 border border-black/10 text-brand-black text-sm font-medium tracking-wide py-3 rounded-md hover:bg-black/5 transition-colors duration-150 flex items-center justify-center gap-2"><iconify-icon icon="lucide:arrow-left" width="16"></iconify-icon> Kembali</button>
+              <button type="submit" id="submitBtn" class="flex-[2] bg-brand-black text-white text-sm font-medium tracking-wide py-3 rounded-md hover:bg-brand-black/90 transition-colors duration-150 flex items-center justify-center gap-2"><iconify-icon icon="lucide:calendar-check" width="16"></iconify-icon> Konfirmasi Reservasi</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-2 reveal" style="transition-delay:.2s">
+        <div class="sticky top-24 space-y-6">
+          <div class="relative rounded-lg overflow-hidden aspect-[4/3]">
+            <img src="https://picsum.photos/seed/elegant-restaurant/800/600.jpg" alt="Restoran" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5"><p class="text-white/70 text-xs tracking-widest uppercase mb-1">Fine Dining</p><p class="text-white font-serif text-xl font-light">Suasana Elegan</p></div>
+          </div>
+          <div class="bg-white rounded-lg p-6 border border-black/5 space-y-4">
+            <h3 class="font-serif text-lg font-light tracking-tight">Informasi Reservasi</h3>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3"><iconify-icon icon="lucide:info" width="16" class="text-brand-gold mt-0.5 shrink-0"></iconify-icon><p class="text-xs text-brand-gray leading-relaxed">Reservasi berlaku untuk maksimal 14 hari ke depan.</p></div>
+              <div class="flex items-start gap-3"><iconify-icon icon="lucide:info" width="16" class="text-brand-gold mt-0.5 shrink-0"></iconify-icon><p class="text-xs text-brand-gray leading-relaxed">Durasi reservasi minimal 1 jam, maksimal 3 jam.</p></div>
+              <div class="flex items-start gap-3"><iconify-icon icon="lucide:info" width="16" class="text-brand-gold mt-0.5 shrink-0"></iconify-icon><p class="text-xs text-brand-gray leading-relaxed">Pemesanan menu bersifat pre-order. Bisa tambah di tempat.</p></div>
+              <div class="flex items-start gap-3"><iconify-icon icon="lucide:info" width="16" class="text-brand-gold mt-0.5 shrink-0"></iconify-icon><p class="text-xs text-brand-gray leading-relaxed">Meja disimpan 15 menit dari waktu reservasi.</p></div>
+              <div class="flex items-start gap-3"><iconify-icon icon="lucide:info" width="16" class="text-brand-gold mt-0.5 shrink-0"></iconify-icon><p class="text-xs text-brand-gray leading-relaxed">Pembatalan gratis minimal 3 jam sebelumnya.</p></div>
+              <div class="flex items-start gap-3"><iconify-icon icon="lucide:credit-card" width="16" class="text-brand-gold mt-0.5 shrink-0"></iconify-icon><p class="text-xs text-brand-gray leading-relaxed">Pembayaran via transfer Bank Mandiri (no. rek sesuai cabang). Kirim bukti transfer via WhatsApp.</p></div>
+            </div>
+          </div>
+          <div class="bg-brand-black rounded-lg p-6 text-white">
+            <h3 class="font-serif text-lg font-light tracking-tight mb-4">Hubungi Admin</h3>
+            <div class="space-y-3">
+              <a href="https://wa.me/6285173274411?text=Halo%20admin%2C%20saya%20ingin%20bertanya." target="_blank" rel="noopener" class="flex items-center gap-3 text-sm text-white/70 hover:text-[#25D366] transition-colors duration-150">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                +62-8517-3274-411
+              </a>
+              <a href="tel:+6285173274411" class="flex items-center gap-3 text-sm text-white/70 hover:text-brand-gold transition-colors duration-150"><iconify-icon icon="lucide:phone" width="16"></iconify-icon>0851-7327-4411</a>
+              <a href="mailto:Kopiinsight18@gmail.com" class="flex items-center gap-3 text-sm text-white/70 hover:text-brand-gold transition-colors duration-150"><iconify-icon icon="lucide:mail" width="16"></iconify-icon>Kopiinsight18@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mobile Cart Bar -->
+<div id="mobileCartBar" class="lg:hidden fixed bottom-0 left-0 right-0 z-40" style="display:none">
+  <div class="bg-white border-t border-black/10 shadow-lg" style="padding-bottom:env(safe-area-insert-bottom)">
+    <button type="button" onclick="toggleMobileCart()" class="w-full px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <iconify-icon icon="lucide:shopping-bag" width="20" class="text-brand-black"></iconify-icon>
+          <span id="mobileCartBadge" class="absolute -top-2 -right-2 w-5 h-5 bg-brand-gold text-white text-[10px] font-medium rounded-full flex items-center justify-center">0</span>
+        </div>
+        <span class="text-sm font-medium">Keranjang</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobileCartTotal" class="text-sm font-medium text-brand-gold">Rp 0</span>
+        <iconify-icon id="mobileCartChevron" icon="lucide:chevron-up" width="18" class="text-brand-gray transition-transform duration-200"></iconify-icon>
+      </div>
+    </button>
+    <div id="mobileCartPanel" class="hidden border-t border-black/5">
+      <div id="cartMobile" class="px-6 py-4 space-y-3 max-h-[50vh] overflow-y-auto"></div>
+      <div id="cartEmptyMobile" class="px-6 py-4 text-center"><p class="text-xs text-brand-gray">Belum ada pesanan.</p></div>
+      <div id="cartTotalMobile" class="hidden px-6 py-4 border-t border-black/5 space-y-1.5">
+        <div class="flex items-center justify-between"><span class="text-xs text-brand-gray">Subtotal</span><span id="cartSubtotalMobile" class="text-xs font-medium"></span></div>
+        <div class="flex items-center justify-between"><span class="text-xs text-brand-gray">Service (5%)</span><span id="cartServiceMobile" class="text-xs font-medium"></span></div>
+        <div class="flex items-center justify-between"><span class="text-xs text-brand-gray">Pajak (10%)</span><span id="cartTaxMobile" class="text-xs font-medium"></span></div>
+        <div class="flex items-center justify-between pt-2 border-t border-black/5"><span class="text-sm font-medium">Grand Total</span><span id="cartGrandTotalMobile" class="text-base font-serif text-brand-gold"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Gallery -->
+<section id="galeri" class="py-16 md:py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal text-center mb-14"><p class="text-xs font-normal tracking-[0.2em] uppercase text-brand-gold mb-3">Galeri</p><h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight mb-4">Suasana Kami</h2><div class="gold-line w-24 mx-auto"></div></div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      <div class="reveal aspect-square rounded-lg overflow-hidden"><img src="kopi insight.jpg" alt="" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+      <div class="reveal aspect-square rounded-lg overflow-hidden md:mt-8" style="transition-delay:.1s"><img src="kopi1.jpg" alt="" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+      <div class="reveal aspect-square rounded-lg overflow-hidden" style="transition-delay:.2s"><img src="kopi2.jpg" alt="" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+      <div class="reveal aspect-square rounded-lg overflow-hidden md:mt-8" style="transition-delay:.3s"><img src="kopi3.jpg" alt="" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-16 md:py-24">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal text-center mb-14"><p class="text-xs font-normal tracking-[0.2em] uppercase text-brand-gold mb-3">Testimoni</p><h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight mb-4">Kata Mereka</h2><div class="gold-line w-24 mx-auto"></div></div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="reveal bg-white rounded-lg p-8 border border-black/5"><div class="flex items-center gap-1 mb-4"><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon></div><p class="text-sm text-brand-black/70 font-light leading-relaxed mb-6">"Pengalaman luar biasa! Reservasinya sangat mudah, meja sudah disiapkan sempurna."</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-brand-cream flex items-center justify-center"><span class="font-serif text-sm text-brand-gold">AS</span></div><div><p class="text-sm font-medium">Anisa Sari</p><p class="text-xs text-brand-gray">Ulang Tahun</p></div></div></div>
+      <div class="reveal bg-white rounded-lg p-8 border border-black/5" style="transition-delay:.1s"><div class="flex items-center gap-1 mb-4"><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon></div><p class="text-sm text-brand-black/70 font-light leading-relaxed mb-6">"Private room-nya cocok untuk meeting bisnis. Layanan profesional."</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-brand-cream flex items-center justify-center"><span class="font-serif text-sm text-brand-gold">RH</span></div><div><p class="text-sm font-medium">Rizky Hakim</p><p class="text-xs text-brand-gray">Bisnis</p></div></div></div>
+      <div class="reveal bg-white rounded-lg p-8 border border-black/5" style="transition-delay:.2s"><div class="flex items-center gap-1 mb-4"><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon><iconify-icon icon="lucide:star" width="14" class="text-brand-gold"></iconify-icon></div><p class="text-sm text-brand-black/70 font-light leading-relaxed mb-6">"Tempat sempurna untuk anniversary. Dekorasi romantis, hidangan lezat."</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-brand-cream flex items-center justify-center"><span class="font-serif text-sm text-brand-gold">DW</span></div><div><p class="text-sm font-medium">Diana & Wawan</p><p class="text-xs text-brand-gray">Anniversary</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="kontak" class="py-16 md:py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal text-center mb-14">
+      <p class="text-xs font-normal tracking-[0.2em] uppercase text-brand-gold mb-3">Lokasi</p>
+      <h2 class="font-serif text-3xl md:text-4xl font-light tracking-tight mb-4">Temukan Kami</h2>
+      <div class="gold-line w-24 mx-auto"></div>
+    </div>
+    <div class="reveal mb-6">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 -mx-1 px-1">
+        <button type="button" onclick="showMap('baros-cimahi')" class="map-branch-btn active whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200">Baros Cimahi</button>
+        <button type="button" onclick="showMap('soreang')" class="map-branch-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200">Soreang</button>
+        <button type="button" onclick="showMap('mustika-jaya')" class="map-branch-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200">Mustika Jaya</button>
+        <button type="button" onclick="showMap('jati-asih')" class="map-branch-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200">Jati Asih</button>
+        <button type="button" onclick="showMap('agus-salim')" class="map-branch-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200">Agus Salim</button>
+        <button type="button" onclick="showMap('baleendah')" class="map-branch-btn whitespace-nowrap border border-black/10 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200">Baleendah</button>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8 items-start">
+      <div class="reveal aspect-[4/3] rounded-lg overflow-hidden bg-brand-cream border border-black/5">
+        <iframe id="mapFrame" src="https://maps.google.com/maps?q=Kopi+Insight+Baros+Cimahi&t=&z=15&ie=UTF8&iwloc=&output=embed" class="w-full h-full border-0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div class="reveal space-y-6" style="transition-delay:.1s">
+        <div>
+          <h3 id="mapBranchName" class="font-serif text-xl font-light tracking-tight mb-1">Kopi Insight Baros Cimahi</h3>
+          <p id="mapBranchAddr" class="text-sm text-brand-gray font-light leading-relaxed">Jl. HMS Mintareja Sarjana Hukum No.1, Baros, Cimahi Tengah</p>
+        </div>
+        <div class="gold-line"></div>
+        <div class="flex items-center gap-3"><iconify-icon icon="lucide:car" width="16" class="text-brand-gold shrink-0"></iconify-icon><p class="text-xs text-brand-gray">Parkir tersedia di setiap cabang</p></div>
+        <a id="mapDirectionsLink" href="https://www.google.com/maps/dir/?api=1&destination=Kopi+Insight+Baros+Cimahi" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-brand-black text-white text-sm font-medium tracking-wide px-6 py-3 rounded-md hover:bg-brand-black/90 transition-colors duration-150">
+          <iconify-icon icon="lucide:navigation" width="16"></iconify-icon> Buka di Google Maps
+        </a>
+        <div class="flex gap-3 pt-2">
+          <a href="https://wa.me/6285173274411" target="_blank" rel="noopener" class="w-10 h-10 rounded-full border border-black/10 flex items-center justify-center text-brand-gray hover:text-[#25D366] hover:border-[#25D366] transition-colors duration-150"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="#" class="w-10 h-10 rounded-full border border-black/10 flex items-center justify-center text-brand-gray hover:text-brand-gold hover:border-brand-gold transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="18"></iconify-icon></a>
+          <a href="#" class="w-10 h-10 rounded-full border border-black/10 flex items-center justify-center text-brand-gray hover:text-brand-gold hover:border-brand-gold transition-colors duration-150"><iconify-icon icon="lucide:facebook" width="18"></iconify-icon></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-brand-black text-white">
+  <div class="max-w-7xl mx-auto px-6 py-14">
+    <div class="grid md:grid-cols-4 gap-10 mb-12">
+      <div class="md:col-span-2">
+        <h3 class="font-serif text-2xl font-light tracking-tight mb-4">Kopi Insight</h3>
+        <p class="text-sm text-white/50 font-light leading-relaxed max-w-sm mb-6">Tempat nongkrong premium dengan 6 cabang di Cimahi, Bandung, dan Bekasi.</p>
+        <div class="flex gap-3">
+          <a href="https://wa.me/6285173274411" target="_blank" rel="noopener" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:text-[#25D366] hover:border-[#25D366] transition-colors duration-150"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+          <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:text-[#1877F2] hover:border-[#1877F2] transition-colors duration-150"><iconify-icon icon="lucide:facebook" width="18"></iconify-icon></a>
+        </div>
+      </div>
+      <div><h4 class="text-xs font-medium tracking-widest uppercase text-white/50 mb-4">Navigasi</h4><div class="space-y-2"><a href="#beranda" class="block text-sm text-white/70 hover:text-brand-gold transition-colors duration-150">Beranda</a><a href="#reservasi" class="block text-sm text-white/70 hover:text-brand-gold transition-colors duration-150">Reservasi</a><a href="#galeri" class="block text-sm text-white/70 hover:text-brand-gold transition-colors duration-150">Galeri</a><a href="#kontak" class="block text-sm text-white/70 hover:text-brand-gold transition-colors duration-150">Kontak</a></div></div>
+      <div><h4 class="text-xs font-medium tracking-widest uppercase text-white/50 mb-4">Kontak</h4><div class="space-y-2"><a href="https://wa.me/6285173274411" target="_blank" class="block text-sm text-white/70 hover:text-[#25D366] transition-colors duration-150">+62-8517-3274-411</a><p class="text-sm text-white/70">Kopiinsight18@gmail.com</p></div></div>
+    </div>
+    <div class="gold-line w-full opacity-20 mb-8"></div>
+    <div class="mb-8">
+      <h4 class="text-xs font-medium tracking-widest uppercase text-white/50 mb-4">Ikuti Kami di Instagram</h4>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+        <a href="https://www.instagram.com/kopiinsightbydelapanbelascoffe?igsh=MWUxY3QxM25pbm9rZA==" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-white/50 hover:text-[#E4405F] transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="16" class="shrink-0"></iconify-icon><span class="truncate text-xs leading-tight">Baros Cimahi</span></a>
+        <a href="https://www.instagram.com/kopiinsight.bandung?igsh=MTEybm92MmdheTQzYQ==" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-white/50 hover:text-[#E4405F] transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="16" class="shrink-0"></iconify-icon><span class="truncate text-xs leading-tight">Bandung</span></a>
+        <a href="https://www.instagram.com/kopiinsight.cimahi?igsh=MWU4Mzh5c2tramk2MA==" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-white/50 hover:text-[#E4405F] transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="16" class="shrink-0"></iconify-icon><span class="truncate text-xs leading-tight">Cimahi</span></a>
+        <a href="https://www.instagram.com/kopiinsight.bekasi?igsh=b2RmN28xejJ2djBw" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-white/50 hover:text-[#E4405F] transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="16" class="shrink-0"></iconify-icon><span class="truncate text-xs leading-tight">Bekasi</span></a>
+        <a href="https://www.instagram.com/delapanbelascoffee.baleendah?igsh=MTB1Z3d2YTk0MnVwYQ==" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-white/50 hover:text-[#E4405F] transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="16" class="shrink-0"></iconify-icon><span class="truncate text-xs leading-tight">Baleendah</span></a>
+        <a href="https://www.instagram.com/delapanbelascoffee.id?igsh=MThsaXVkamNqb3RiZA==" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-white/50 hover:text-[#E4405F] transition-colors duration-150"><iconify-icon icon="lucide:instagram" width="16" class="shrink-0"></iconify-icon><span class="truncate text-xs leading-tight">Official</span></a>
+      </div>
+    </div>
+    <div class="gold-line w-full opacity-20 mb-8"></div>
+    <p class="text-xs text-white/30 text-center">&copy; 2025 Kopi Insight. Semua hak dilindungi.</p>
+  </div>
+</footer>
+
+<script>
+
+const ADMIN_WA='6285173274411';
+const BRANCHES=[
+  {id:'baros-cimahi',name:'Kopi Insight Baros Cimahi',area:'Cimahi',address:'Jl. HMS Mintareja Sarjana Hukum No.1, Baros, Cimahi Tengah',phone:'0851-7327-4411',capacity:70,hours:'10:00 – 00:00',openHour:10,closeHour:24,is24Hours:false,img:'https://z-cdn-media.chatglm.cn/files/0d53a9f9-dd44-4018-aedd-912a95846551.jpg?auth_key=1878089513-1cc3ec888e014c10935392ae6a074b2a-0-9014aa5bba0c6ff08ab460586b2c1013',features:['Outdoor Garden','Cozy Corner','Free WiFi'],payment:{bank:'Bank Mandiri',holder:'SANTRI AJI PUTRA',number:'1300024100714'}},
+  {id:'soreang',name:'Kopi Insight Soreang',area:'Bandung',address:'Jl. Raya Soreang - Banjaran No.10-319, Soreang',phone:'0851-7327-4411',capacity:70,hours:'10:00 – 00:00',openHour:10,closeHour:24,is24Hours:false,img:'https://z-cdn-media.chatglm.cn/files/cb1ba64a-bbd5-4243-b8af-6a4416f80f83.jpg?auth_key=1878089513-5ccd5c6587184832b24877e9da434305-0-84959224c9eb26101d328373690bb27d',features:['Mountain View','Smoking Area','Live Music'],payment:{bank:'Bank Mandiri',holder:'SANTRI AJI PUTRA',number:'1730018700873'}},
+  {id:'mustika-jaya',name:'Kopi Insight Mustika Jaya',area:'Bekasi',address:'Jl. Raya Bantar Gebang - Setu, Cimuning, Mustika Jaya',phone:'0851-7327-4411',capacity:70,hours:'10:00 – 00:00',openHour:10,closeHour:24,is24Hours:false,img:'https://z-cdn-media.chatglm.cn/files/2a5d09c6-66b5-449a-a923-b744480d16ef.jpg?auth_key=1878090395-84445c03d8ef4cd9ab1fc7dd84487e5f-0-86eaa8fa12339c8caa87b4d5a3ecce4d',features:['Family Friendly','Parking Luas','Outdoor'],payment:{bank:'Bank Mandiri',holder:'SANTRI AJI PUTRA',number:'1300024126065'}},
+  {id:'jati-asih',name:'Kopi Insight Jati Asih',area:'Bekasi',address:'Jl. Raya Jatiasih, Jatirasa, Jatiasih',phone:'0851-7327-4411',capacity:70,hours:'10:00 – 03:00',openHour:10,closeHour:27,is24Hours:false,img:'https://z-cdn-media.chatglm.cn/files/8c9c9e59-c566-464c-9081-e85125d10418.jpg?auth_key=1878089513-bdc1c96ecc9f4ec8a696aeb4d56c2c4f-0-fc1d2da9f00ec74d011855857aeeadd2',features:['Minimalis','Instagrammable','Co-working'],payment:{bank:'Bank Mandiri',holder:'SANTRI AJI PUTRA',number:'1300026272818'}},
+  {id:'agus-salim',name:'Kopi Insight Agus Salim',area:'Bekasi',address:'Jl. KH. Agus Salim No.5, Bekasi Jaya, Bekasi Timur',phone:'0851-7327-4411',capacity:70,hours:'24 Jam',openHour:0,closeHour:48,is24Hours:true,img:'https://z-cdn-media.chatglm.cn/files/154ac16b-9d52-498f-9b62-ddb6a2332520.jpg?auth_key=1878089513-72a7d97e9c6048649512f7187bdbb018-0-8b7c1b4cf0cd3577ce011ba3bf83afad',features:['Intimate Space','Specialty Coffee','Book Corner'],payment:{bank:'Bank Mandiri',holder:'SANTRI AJI PUTRA',number:'1730018417361'}},
+  {id:'baleendah',name:'Delapan Belas Coffee Baleendah',area:'Bandung',address:'Jl. Jaksa Naranata No.69-68, Baleendah',phone:'0851-7327-4411',capacity:70,hours:'10:00 – 00:00',openHour:10,closeHour:24,is24Hours:false,img:'https://z-cdn-media.chatglm.cn/files/aa2512cb-9de1-4f22-aa8a-23b4f3128fdb.jpg?auth_key=1878089513-bbe49a26fb0542579187a416b035dcb1-0-798ebfe9d715ca77e4da1cc92031a198',features:['Riverside View','Garden Seating','Pet Friendly'],payment:{bank:'Bank Mandiri',holder:'SANTRI AJI PUTRA',number:'1300016380266'}}
+];
+
+const MENU_CATS=[
+  {id:'main-course',label:'Main Course',emoji:'🍗'},
+  {id:'rice-bowl',label:'Rice Bowl',emoji:'🍚'},
+  {id:'noodle',label:'Noodle',emoji:'🍜'},
+  {id:'pasta',label:'Pasta',emoji:'🍝'},
+  {id:'cemilan',label:'Cemilan',emoji:'🍟'},
+  {id:'dimsum',label:'Dimsum',emoji:'🥟'},
+  {id:'pizza',label:'Pizza',emoji:'🍕'},
+  {id:'pastry',label:'Pastry',emoji:'🥐'},
+  {id:'slice-cake',label:'Slice Cake',emoji:'🍰'},
+  {id:'coffee',label:'Coffee',emoji:'☕'},
+  {id:'flavour-latte',label:'Flavour Latte',emoji:'🥛'},
+  {id:'signature-coffee',label:'Signature Coffee',emoji:'⭐'},
+  {id:'frappe',label:'Frappe',emoji:'🧊'},
+  {id:'bottle-signature',label:'Bottle Signature',emoji:'🍶'},
+  {id:'manual-brew',label:'Manual Brew',emoji:'☕'},
+  {id:'milk-based',label:'Milk Based',emoji:'🥛'},
+  {id:'milk-blend',label:'Milk Blend',emoji:'🥤'},
+  {id:'casei-milk',label:'Casei Milk',emoji:'🥛'},
+  {id:'mojito',label:'Mojito',emoji:'🍹'},
+  {id:'tea',label:'Tea',emoji:'🫖'},
+  {id:'new-menu',label:'New Menu',emoji:'🆕'},
+  {id:'burnt-cheesecake',label:'Burnt Cheesecake',emoji:'🧀'}
+];
+const MENU=[
+  {id:1,cat:'main-course',name:'Chicken Grilled French Fries',price:35000,img:'https://i.ibb.co/vxfJWJ05/Chicken-grilled-friech-fries.png'},
+  {id:2,cat:'main-course',name:'Chicken Cordon Bleu French Fries',price:35000,img:'https://i.ibb.co/b5DFBCdL/Chicken-cordon-bleu-french-fries.png'},
+  {id:3,cat:'main-course',name:'Nasi Goreng Ayam',price:40000,img:'https://i.ibb.co/hFQmmTTb/Nasi-goreng-ayam.png'},
+  {id:4,cat:'main-course',name:'Nasi Goreng Spesial',price:30000,img:'https://i.ibb.co/N2X0cNQ8/Nasi-goreng-spesial.png'},
+  {id:5,cat:'main-course',name:'Nasi Goreng Katsu',price:40000,img:'https://i.ibb.co/8VV03JR/Nasi-goreng-katsu.png'},
+  {id:6,cat:'main-course',name:'Nasi Bebek',price:45000,img:'https://i.ibb.co/QFpdfwKV/Nasi-bebek.png'},
+  {id:7,cat:'main-course',name:'Nasi Ayam Goreng',price:35000,img:'https://i.ibb.co/C3HJDn5f/Nasi-ayam-goreng.png'},
+  {id:8,cat:'main-course',name:'Soto Betawi',price:40000,img:'https://i.ibb.co/cSJzp6Rn/Soto-betawi.png'},
+  {id:9,cat:'main-course',name:'Chicken Katsu French Fries',price:40000,img:'https://i.ibb.co/m5MXT8zx/Chicken-katsu-friech-fries.png'},
+  {id:10,cat:'main-course',name:'Pempek',price:30000,img:'https://i.ibb.co/vxRLfvpS/Pempek.png'},
+  {id:11,cat:'rice-bowl',name:'Chicken Pop Sambal Matah',price:35000,img:'https://z-cdn-media.chatglm.cn/files/612c2fb9-f713-4b37-98cf-6b55097c2eca.png?auth_key=1878146096-fcd8a9d5de7d46f086edd8410461b893-0-0af01bc79767b13a674bd50c2c382d9c'},
+  {id:12,cat:'rice-bowl',name:'Chicken Pop Saus Asam Manis',price:35000,img:'https://z-cdn-media.chatglm.cn/files/d274ae6a-d57c-4efc-8719-2fa1cbcce1b0.png?auth_key=1878146096-aa244951d3f54f21890e13d60914ca5d-0-0dbccd5c059f40b6352cdd57e5830f2c'},
+  {id:13,cat:'rice-bowl',name:'Chicken Pop Sambal Ijo',price:35000,img:'https://z-cdn-media.chatglm.cn/files/5acc8e4d-8a10-4280-b874-5dbaa989075b.png?auth_key=1878146096-1007e59c263045c9bc88f98989bf2966-0-818b19f633249ac0b68527ea6da7f2a5'},
+  {id:14,cat:'rice-bowl',name:'Ayam Saus Mentega',price:35000,img:'https://z-cdn-media.chatglm.cn/files/7e69a345-6725-4d12-96b9-195a4833e64a.png?auth_key=1878146096-a2e5cda7df85409f9ff0e8e0a698486f-0-7d13b2a7d7c5ac4dd4e19e1c014a8d09'},
+  {id:15,cat:'rice-bowl',name:'Spicy Chicken Pop',price:35000,img:'https://z-cdn-media.chatglm.cn/files/dfd8441f-3813-453e-9310-fb5588cc98c4.png?auth_key=1878146096-b8eb383e127e4eecbe52ab27db1cc29c-0-fb2f83e3d6b19689e41ce4ac8eda0d06'},
+  {id:16,cat:'rice-bowl',name:'Grill Beef Sambal Ijo',price:35000,img:'https://z-cdn-media.chatglm.cn/files/a60d680d-9c64-455b-83e7-8be739c73699.png?auth_key=1878146096-a816a2b3555749929276b69995ff71d2-0-621eb0d19a5f10f777c28eb4f8f65387'},
+  {id:17,cat:'rice-bowl',name:'Grill Beef Sambal Matah',price:35000,img:'https://z-cdn-media.chatglm.cn/files/cf16d04b-0fa0-468e-9f78-bd3da6a77ea3.png?auth_key=1878146096-a09a6a58d65b4c01ab3f731f409e3768-0-8df95213bf2f129f2d8db9129ebbe304'},
+  {id:18,cat:'rice-bowl',name:'Chicken Katsu with Sauce Curry',price:35000,img:'https://z-cdn-media.chatglm.cn/files/9a13b27f-a5f8-472d-8e10-841692b55a9f.png?auth_key=1878146096-8659d62b96494b82b9d5826f2dfc1a4e-0-68a7005d28af54456c60bd43cbc037f5'},
+  {id:19,cat:'noodle',name:'Bakmi Yamin Asam Pedas',price:30000,img:'https://i.ibb.co/Kj6RNNR7/Bakmi-yamin-asam-pedas.png'},
+  {id:20,cat:'noodle',name:'Bakmi Yamin Manis',price:30000,img:'https://i.ibb.co/9mth4srR/Bakmi-yamin-manis.png'},
+  {id:21,cat:'noodle',name:'Mie Spesial Tomyum',price:30000,img:'https://i.ibb.co/ymxB9N1P/Mie-spesial-tomyum.png'},
+  {id:22,cat:'noodle',name:'Mie Rebus Spesial',price:30000,img:'https://i.ibb.co/SDm2Sq3w/Mie-rebus-spesial.png'},
+  {id:23,cat:'noodle',name:'Mie Goreng Spesial',price:30000,img:'https://i.ibb.co/kpVv7hr/Mie-goreng-spesial.png'},
+  {id:24,cat:'pasta',name:'Spaghetti Carbonara',price:30000,img:'https://i.ibb.co/hxVXrTXd/Spaghetti-carbonara.png'},
+  {id:25,cat:'pasta',name:'Spaghetti Bolognese',price:30000,img:'https://i.ibb.co/mrHtwGk0/Spaghetti-bolognese.png'},
+  {id:26,cat:'pasta',name:'Spaghetti Aglio E Olio',price:35000,img:'https://i.ibb.co/M5NWRR0g/Spaghetti-aglio-e-olio.png'},
+  {id:27,cat:'pasta',name:'Mac & Cheese',price:35000,img:'https://i.ibb.co/CKKntxvd/Mac-cheese.png'},
+  {id:28,cat:'cemilan',name:'Roti Bakar Spesial',price:25000,img:'https://i.ibb.co/yF2zzZmy/Roti-bakar-spesial.png'},
+  {id:29,cat:'cemilan',name:'Bola-bola Keju',price:25000,img:'https://i.ibb.co/WvRJHQy2/Bola-bola-keju.png'},
+  {id:30,cat:'cemilan',name:'Chicken Wings',price:28000,img:'https://i.ibb.co/d0mnpz4t/Chicken-wings.png'},
+  {id:31,cat:'cemilan',name:'Cireng',price:25000,img:'https://i.ibb.co/5Xw9b6QT/Cireng.png'},
+  {id:32,cat:'cemilan',name:'Pisang Goreng Spesial',price:25000,img:'https://i.ibb.co/PGRmvMmd/Pisang-goreng-spesial.png'},
+  {id:33,cat:'cemilan',name:'French Fries Sosis',price:25000,img:'https://i.ibb.co/YVX821H/French-fries-sosis.png'},
+  {id:34,cat:'cemilan',name:'Tahu Lada Garam',price:25000,img:'https://i.ibb.co/G4yS7TNr/Tahu-lada-garam.png'},
+  {id:35,cat:'cemilan',name:'Risoles',price:25000},
+  {id:36,cat:'dimsum',name:'Dimsum Mozarela',price:25000,img:'https://i.ibb.co/Hf41GjWh/Dimsum-mozarella.png'},
+  {id:37,cat:'dimsum',name:'Dimsum Cumi',price:25000,img:'https://i.ibb.co/vxwSyqw2/Dimsum-cumi.png'},
+  {id:38,cat:'dimsum',name:'Dimsum Udang',price:25000,img:'https://i.ibb.co/VcF6rX5C/Dimsum-udang.png'},
+  {id:39,cat:'dimsum',name:'Dimsum Lumpia Kulit Tahu',price:25000,img:'https://i.ibb.co/5Xk3tgHz/Dimsum-lumpia-kulit-tahu.png'},
+  {id:40,cat:'dimsum',name:'Dimsum Ayam',price:25000,img:'https://i.ibb.co/pjnp14HN/Dimsum-ayam.png'},
+  {id:41,cat:'pizza',name:'Pizza Cheese Lovers 4-6 orang',price:55000,img:'https://i.ibb.co/gFRhHw9Q/Pizza-cheese-lovers.png'},
+  {id:42,cat:'pizza',name:'Pizza Pepperoni 4-6 orang',price:70000,img:'https://i.ibb.co/6c1vwWCc/Pizza-pepperoni.png'},
+  {id:43,cat:'pizza',name:'Pizza Meat Lovers 4-6 orang',price:60000,img:'https://i.ibb.co/wrdy17Tr/Pizza-meat-lovers.png'},
+  {id:44,cat:'pastry',name:'Pain Suisse Au Chocolate',price:36000,img:'https://i.ibb.co/8gtz4B34/Paint-suisse-au-chicolate.png'},
+  {id:45,cat:'pastry',name:'Croissant Almond',price:35000,img:'https://i.ibb.co/FLsZfCDy/Croissant-almond.png'},
+  {id:46,cat:'pastry',name:'Croissant Cheese 55gr',price:25000,img:'https://i.ibb.co/KjCc3KFh/Croissant-cheese-50gr.png'},
+  {id:47,cat:'pastry',name:'Croissant 40gr',price:25000,img:'https://i.ibb.co/29YMpRV/Croissant-40gr.png'},
+  {id:48,cat:'pastry',name:'Croissant Chocolate 50gr',price:25000,img:'https://i.ibb.co/gLMJ8ZDg/Croissant-chocolate-50gr.png'},
+  {id:49,cat:'pastry',name:'Colour Croissant',price:38000,img:'https://i.ibb.co/MxV9cqxY/Colour-croissant.png'},
+  {id:50,cat:'pastry',name:'Spicy Tuna',price:25000,img:'https://i.ibb.co/fzTXLrWr/Spicy-tuna.png'},
+  {id:51,cat:'pastry',name:'Tuna Puff',price:32000,img:'https://i.ibb.co/SwysLdzv/Tuna-puff.png'},
+  {id:52,cat:'pastry',name:'Smoked Beef & Mozzarella',price:36000,img:'https://i.ibb.co/Q3gBkDrs/Smoked-beef-mozzarella.png'},
+  {id:53,cat:'pastry',name:'Cheese Cake Danish',price:34000,img:'https://i.ibb.co/Y7v5yb7s/Cheese-cake-danish.png'},
+  {id:54,cat:'pastry',name:'Danish Chocolate',price:25000},
+  {id:55,cat:'slice-cake',name:'Red Velvet',price:40000,img:'https://i.ibb.co/Xf75MxFN/Red-velvet-cake.png'},
+  {id:56,cat:'slice-cake',name:'New York Cheesecake',price:40000,img:'https://i.ibb.co/PGSmt9rh/New-york-cheesecake.png'},
+  {id:57,cat:'slice-cake',name:'Strawberry Mousse',price:35000,img:'https://i.ibb.co/R4kqXctb/Strawberry-with-mousse.png'},
+  {id:58,cat:'slice-cake',name:'Caramel Butterscotch Mousse',price:35000,img:'https://i.ibb.co/FqD1bz0X/Caramel-butterscotch-mousse.png'},
+  {id:59,cat:'slice-cake',name:'Triple Choco Mousse',price:40000,img:'https://i.ibb.co/jPm44DC8/Triple-choco-mousse.png'},
+  {id:60,cat:'coffee',name:'Cappucino (Ice/Hot)',price:25000,img:'https://i.ibb.co/JWzP1nKM/Cappucino.png'},
+  {id:61,cat:'coffee',name:'Caffe Latte (Ice/Hot)',price:25000,img:'https://i.ibb.co/xtyjdMV7/Caffe-latte.png'},
+  {id:62,cat:'coffee',name:'Americano (Ice/Hot)',price:20000,img:'https://i.ibb.co/bgLwnwPz/Americano-ice-hot.png'},
+  {id:63,cat:'coffee',name:'Affogato',price:25000,img:'https://i.ibb.co/TMmdSX7V/Affogato.png'},
+  {id:64,cat:'coffee',name:'Espresso',price:18000,img:'https://i.ibb.co/XrxKT3Ld/Espresso.png'},
+  {id:65,cat:'coffee',name:'Lock Black (Ice/Hot)',price:20000,img:'https://i.ibb.co/b51twXvc/Long-black-ice-hot.png'},
+  {id:66,cat:'flavour-latte',name:'Vanilla Latte (Ice/Hot)',price:25000,img:'https://i.ibb.co/9kG8RQkc/Vanilla-latte-ice-hot.png'},
+  {id:67,cat:'flavour-latte',name:'Caramel Latte (Ice/Hot)',price:25000,img:'https://i.ibb.co/bRDxvG7k/Caramel-latte-ice-hot.png'},
+  {id:68,cat:'flavour-latte',name:'Tiramisu Latte (Ice/Hot)',price:25000,img:'https://i.ibb.co/Q7bwVmkQ/Tiramisu-latte.png'},
+  {id:69,cat:'flavour-latte',name:'Hazelnut Latte (Ice/Hot)',price:25000,img:'https://i.ibb.co/DP0nC2j0/Hazelnut-latte.png'},
+  {id:70,cat:'signature-coffee',name:'Ice Coffee 18',price:25000,img:'https://i.ibb.co/TDfVpvZx/Ice-coffee-18.png'},
+  {id:71,cat:'signature-coffee',name:'Ice Coffee Classic',price:25000,img:'https://i.ibb.co/6xwK6Rg/Ice-coffee-klasik.png'},
+  {id:72,cat:'signature-coffee',name:'Creme Brulee Hot',price:25000,img:'https://i.ibb.co/cKSMvzrD/Creme-brullee-hot.png'},
+  {id:73,cat:'signature-coffee',name:'Coffee Choco Blend',price:25000,img:'https://i.ibb.co/ccBYX9xK/Coffee-choco-blend.png'},
+  {id:74,cat:'signature-coffee',name:'Coffee Cheese Machiatto',price:25000,img:'https://i.ibb.co/Q3SsFv2W/Coffee-cheese-machiatto.png'},
+  {id:75,cat:'signature-coffee',name:'Ice Coffee Gula Aren',price:25000,img:'https://i.ibb.co/KpchNwWk/Ice-coffee-gula-aren.png'},
+  {id:76,cat:'signature-coffee',name:'Sweet Espresso',price:25000,img:'https://i.ibb.co/1JdJq70S/Sweet-espresso.png'},
+  {id:77,cat:'frappe',name:'Hazelnut Frappe',price:30000,img:"https://i.ibb.co/9mCM0Q4Q/Hazelnut.png"}, 
+  {id:78,cat:'frappe',name:'Caramel Frappe',price:30000,img:"https://i.ibb.co/zHHZzQgY/Caramel.png"},
+  {id:79,cat:'frappe',name:'Tiramisu Frappe',price:30000,img:"https://i.ibb.co/k64jnM1p/Tiramisu.png"},
+  {id:80,cat:'frappe',name:'Vanilla Frappe',price:30000,img:"https://i.ibb.co/HfQSFsNz/Vanilla.png"},
+  {id:81,cat:'bottle-signature',name:'Banana Latte',price:35000,img:'https://i.ibb.co/DgzYcNp3/Banana-latte.png'},
+  {id:82,cat:'bottle-signature',name:'Pistachio Latte',price:35000,img:'https://i.ibb.co/gM05BKTC/Pistachio-latte.png'},
+  {id:83,cat:'bottle-signature',name:'Salted Caramel Latte',price:35000,img:'https://i.ibb.co/mC6wqjhT/Salted-caramel-latte.png'},
+  {id:84,cat:'bottle-signature',name:'Pandan Latte',price:35000,img:'https://i.ibb.co/kCBDxqk/Pandan-latte.png'},
+  {id:85,cat:'manual-brew',name:'Japanese',price:25000,img:'https://i.ibb.co/3yRMccMP/Japanese.png'},
+  {id:86,cat:'manual-brew',name:'V60',price:25000,img:'https://i.ibb.co/6RP6DH4M/V60.png'},
+  {id:87,cat:'manual-brew',name:'Vietnam Drip',price:25000,img:'https://i.ibb.co/B2cy3x26/Vietnam-drip.png'},
+  {id:88,cat:'manual-brew',name:'Tubruk',price:25000,img:'https://i.ibb.co/HDyDrm5t/Tubruk.png'},
+  {id:89,cat:'milk-based',name:'Cookies & Cream (Ice/Hot)',price:25000,img:'https://i.ibb.co/spktyW5p/Cookies-N-cream.png'},
+  {id:90,cat:'milk-based',name:'Red Velvet (Ice/Hot)',price:25000,img:'https://i.ibb.co/WNB1B23r/Red-velvet-ice-hot.png'},
+  {id:91,cat:'milk-based',name:'Chocolate (Ice/Hot)',price:25000,img:'https://i.ibb.co/rRsvtz2H/Chocolate-ice-hot.png'},
+  {id:92,cat:'milk-based',name:'Matcha Green Tea (Ice/Hot)',price:25000,img:'https://i.ibb.co/qLnbhBDL/Matcha-green-tea.png'},
+  {id:93,cat:'milk-based',name:'Taro (Ice/Hot)',price:25000,img:'https://i.ibb.co/gbwnPR8J/Taro-ice-hot.png'},
+  {id:94,cat:'milk-blend',name:'Strawberry',price:30000,img:'https://i.ibb.co/ynppmM0n/Strawberry-1.png'},
+  {id:95,cat:'milk-blend',name:'Taro',price:30000,img:'https://i.ibb.co/GvHvVFg1/Taro.png'},
+  {id:96,cat:'milk-blend',name:'Vanilla',price:30000,img:'https://i.ibb.co/bgghj75M/Vanilla-1.png'},
+  {id:97,cat:'milk-blend',name:'Choco Hazelnut',price:30000,img:'https://i.ibb.co/G4tZLjSC/Choco-hazelnut.png'},
+  {id:98,cat:'milk-blend',name:'Cookies Cream',price:30000,img:'https://i.ibb.co/d49NmBV0/Cookies-N-cream-1.png'},
+  {id:99,cat:'milk-blend',name:'Caramel',price:30000,img:'https://i.ibb.co/4Z9r7KQ1/Caramel.png'},
+  {id:100,cat:'milk-blend',name:'Matcha Green Tea',price:30000,img:'https://i.ibb.co/WWFdBWh8/Matcha-green-tea-1.png'},
+  {id:101,cat:'milk-blend',name:'Red Velvet',price:30000,img:'https://i.ibb.co/TBTtHn3p/Red-velvet.png'},
+  {id:102,cat:'milk-blend',name:'Chocolate',price:30000,img:'https://i.ibb.co/s9xdxV1m/Chocolate.png'},
+  {id:103,cat:'casei-milk',name:'Strawberry',price:25000,img:'https://i.ibb.co/N6MrD7Kn/Strawberry.png'},
+  {id:104,cat:'casei-milk',name:'Peach',price:25000,img:'https://i.ibb.co/nM9xjgP2/Peach.png'},
+  {id:105,cat:'casei-milk',name:'Apple',price:25000,img:'https://i.ibb.co/6RrmpXgp/Apple.png'},
+  {id:106,cat:'casei-milk',name:'Blueberry',price:25000,img:'https://i.ibb.co/YBM7MJ9H/Blueberry.png'},
+  {id:107,cat:'casei-milk',name:'Mango',price:25000,img:'https://i.ibb.co/rR2hYhhD/Mango.png'},
+  {id:108,cat:'mojito',name:'Lemon',price:25000,img:'https://i.ibb.co/Wvn1MLtk/Lemon.png'},
+  {id:109,cat:'mojito',name:'Peach',price:25000,img:'https://i.ibb.co/39PSznKy/Peach-1.png'},
+  {id:110,cat:'mojito',name:'Apple',price:25000,img:'https://i.ibb.co/4n2CWYQg/Apple-1.png'},
+  {id:111,cat:'mojito',name:'Blueberry',price:25000,img:'https://i.ibb.co/jPYhBTC6/Blueberry-1.png'},
+  {id:112,cat:'mojito',name:'Lychee',price:25000,img:'https://i.ibb.co/bMZtdg0h/Lychee.png'},
+  {id:113,cat:'tea',name:'Lemon Tea (Ice/Hot)',price:25000,img:'https://i.ibb.co/jPmCkJNT/Lemon-tea.png'},
+  {id:114,cat:'tea',name:'Lychee Tea (Ice/Hot)',price:25000,img:'https://i.ibb.co/Rpgbcr1f/Lychee-tea.png'},
+  {id:115,cat:'tea',name:'Teh Manis (Ice/Hot)',price:15000,img:'https://i.ibb.co/wZ5VTtRC/Teh-manis-ice-hot.png'},
+  {id:116,cat:'tea',name:'Teh Tawar (Ice/Hot)',price:10000,img:'https://i.ibb.co/dwZNSg0b/Teh-tawar-ice-hot.png'},
+  {id:117,cat:'new-menu',name:'Nasi Goreng Kecombrang',price:40000,img:'https://z-cdn-media.chatglm.cn/files/3fd60c42-a15d-4d2e-96d3-00687602c9d1.png?auth_key=1878146096-872e2fbe9daa4a68bae0e65dd657b4b4-0-8dccae7830b0729ce55a45d44511019c'},
+  {id:118,cat:'new-menu',name:'Nasi Goreng Mawut',price:40000,img:'https://z-cdn-media.chatglm.cn/files/cb24c6c6-d385-4623-8dde-cd2e9c95b02a.png?auth_key=1878146096-c0e1a48d2c9345429efb2f07ec2db9ca-0-f2e78b3bee84dcf53afea51774d36ff3'},
+  {id:119,cat:'burnt-cheesecake',name:'Burnt Cheesecake Original',price:50000,img:'https://i.ibb.co/B5Qwg4dp/Burnt-cheesecake-original.png'},
+  {id:120,cat:'burnt-cheesecake',name:'Burnt Cheesecake Chocolate',price:55000,img:'https://i.ibb.co/hxBBXC1y/Burnt-cheesecake-coklat.png'},
+  {id:121,cat:'burnt-cheesecake',name:'Burnt Cheesecake Strawberry',price:55000,img:'https://i.ibb.co/WN1tsPNF/Burnt-cheesecake-strawberry.png'},
+  {id:122,cat:'burnt-cheesecake',name:'Burnt Cheesecake Matcha',price:55000,img:'https://i.ibb.co/BKBQkMKD/Burnt-cheesecake-matcha.png'},
+  {id:123,cat:'burnt-cheesecake',name:'Burnt Cheesecake Creme Brulee',price:55000,img:'https://i.ibb.co/rRj6nRkG/Burnt-cheesecake-cremebrule.png'}
+];
+
+let guestCount=2,selectedStartTime='',selectedEndTime='',currentStep=1,cart=[],mobileCartOpen=false,lastReservationData=null,activeCat='semua',selectedBranch=null;
+
+const FOOD_CATS=['main-course','rice-bowl','noodle','pasta','cemilan','dimsum','pizza','pastry','slice-cake','burnt-cheesecake','new-menu'];
+const DRINK_CATS=['coffee','flavour-latte','signature-coffee','frappe','bottle-signature','manual-brew','milk-based','milk-blend','casei-milk','mojito','tea'];
+
+function isFood(cat){return FOOD_CATS.includes(cat)}
+function isDrink(cat){return DRINK_CATS.includes(cat)}
+
+document.addEventListener('DOMContentLoaded',()=>{setMinDate();initScrollReveal();renderBranches();renderMenu('semua')});
+
+function setMinDate(){const t=new Date();document.getElementById('resDate').min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;const tm=new Date(t);tm.setDate(tm.getDate()+1);document.getElementById('resDate').value=`${tm.getFullYear()}-${String(tm.getMonth()+1).padStart(2,'0')}-${String(tm.getDate()).padStart(2,'0')}`}
+function calcDuration(s,e){const[sh,sm]=s.split(':').map(Number),[eh,em]=e.split(':').map(Number);let d=(eh*60+em)-(sh*60+sm);if(d<=0)d+=1440;const h=Math.floor(d/60),m=d%60;if(h>0&&m>0)return`${h} jam ${m} menit`;if(h>0)return`${h} jam`;return`${m} menit`}
+function formatRp(n){return'Rp '+n.toLocaleString('id-ID')}
+function formatRek(n){return n.replace(/(\d{4})(?=\d)/g,'$1 ')}
+
+function copyRek(num){navigator.clipboard.writeText(num.replace(/\s/g,'')).then(()=>showToast('Nomor rekening berhasil disalin','success')).catch(()=>showToast('Gagal menyalin, silakan salin manual','error'))}
+
+function renderBranches(){const g=document.getElementById('branchGrid');g.innerHTML=BRANCHES.map(b=>`<div class="branch-card border border-black/10 rounded-lg overflow-hidden relative ${selectedBranch&&selectedBranch.id===b.id?'selected':''}" onclick="selectBranch('${b.id}')"><div class="absolute top-3 right-3 z-10 branch-check"><div class="w-6 h-6 rounded-full bg-brand-black text-white flex items-center justify-center"><iconify-icon icon="lucide:check" width="14"></iconify-icon></div></div><div class="h-32 overflow-hidden"><img src="${b.img}" alt="${b.name}" class="w-full h-full object-cover"></div><div class="p-4"><div class="flex items-start justify-between gap-2 mb-1"><p class="text-sm font-medium tracking-tight leading-tight">${b.name}</p><span class="text-[10px] bg-brand-cream text-brand-gold px-2 py-0.5 rounded shrink-0 font-medium">${b.area}</span></div><p class="text-[11px] text-brand-gray leading-relaxed mb-2">${b.address}</p><div class="flex items-center gap-3 text-[10px] text-brand-gray"><span class="flex items-center gap-1"><iconify-icon icon="lucide:phone" width="11"></iconify-icon>${b.phone}</span><span class="flex items-center gap-1"><iconify-icon icon="lucide:timer" width="11"></iconify-icon>${b.hours}</span></div><div class="flex flex-wrap gap-1 mt-2">${b.features.map(f=>`<span class="text-[9px] bg-brand-cream text-brand-black/60 px-1.5 py-0.5 rounded">${f}</span>`).join('')}</div></div></div>`).join('')}
+function selectBranch(id){selectedBranch=BRANCHES.find(b=>b.id===id);document.getElementById('branchError').classList.add('hidden');renderBranches()}
+
+// TAMBAH INI ↓
+function genTimeSlots(openH, closeH) {
+  var slots = [];
+  for (var h = openH; h < closeH; h++) {
+    var display = (h % 24 < 10 ? '0' : '') + (h % 24) + ':00';
+    var nextDay = h >= 24;
+    slots.push({ hour: h, display: display, nextDay: nextDay });
+  }
+  return slots;
+}
+
+function buildDynamicStartSlots() {
+  if (!selectedBranch) return;
+  var container = document.getElementById('startTimeSlots');
+  container.innerHTML = '';
+  var slots = genTimeSlots(selectedBranch.openHour, selectedBranch.closeHour);
+  slots.forEach(function(slot) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'time-slot border border-black/10 rounded-md py-2.5 text-xs font-medium tracking-wide text-center';
+    btn.dataset.time = slot.display;
+    btn.onclick = function() { selectStartTime(btn); };
+    var label = slot.display;
+    if (slot.nextDay) label += ' <span class="text-[9px] text-brand-gold font-semibold ml-1">+1</span>';
+    btn.innerHTML = label;
+    container.appendChild(btn);
+  });
+}
+
+function selectStartTime(btn) {
+  document.querySelectorAll('#startTimeSlots .time-slot').forEach(function(s) {
+    s.classList.remove('active');
+  });
+  btn.classList.add('active');
+  selectedStartTime = btn.dataset.time;
+  document.getElementById('resStartTime').value = selectedStartTime;
+  document.getElementById('timeError').classList.add('hidden');
+  selectedEndTime = '';
+  document.getElementById('resEndTime').value = '';
+  buildEndTimeSlots(selectedStartTime);
+}
+
+function buildEndTimeSlots(start) {
+  var container = document.getElementById('endTimeSlots');
+  var section = document.getElementById('endTimeSection');
+  container.innerHTML = '';
+  if (!selectedBranch) return;
+  var startH = parseInt(start.split(':')[0], 10);
+  var closeH = selectedBranch.closeHour;
+  var maxEnd = startH + 3;
+  var slots = genTimeSlots(startH + 1, Math.min(maxEnd + 1, closeH + 1));
+  if (slots.length === 0) {
+    container.innerHTML = '<p class="text-xs text-brand-gray col-span-full text-center py-3">Tidak ada slot jam selesai tersedia.</p>';
+    section.classList.add('open');
+    return;
+  }
+  slots.forEach(function(slot) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'time-slot border border-black/10 rounded-md py-2.5 text-xs font-medium tracking-wide text-center flex flex-col items-center';
+    btn.dataset.time = slot.display;
+    btn.onclick = function() { selectEndTime(btn); };
+    var label = slot.display;
+    if (slot.nextDay) label += ' <span class="text-[9px] text-brand-gold font-semibold ml-1">+1</span>';
+    var dur = calcDuration(start, slot.display);
+    btn.innerHTML = '<span>' + label + '</span><span class="text-[10px] text-brand-gray font-light mt-0.5">' + dur + '</span>';
+    container.appendChild(btn);
+  });
+  section.classList.add('open');
+}
+
+function selectEndTime(btn) {
+  document.querySelectorAll('#endTimeSlots .time-slot').forEach(function(s) {
+    s.classList.remove('active');
+  });
+  btn.classList.add('active');
+  selectedEndTime = btn.dataset.time;
+  document.getElementById('resEndTime').value = selectedEndTime;
+  document.getElementById('endTimeError').classList.add('hidden');
+  document.getElementById('durationBadge').textContent = calcDuration(selectedStartTime, selectedEndTime);
+}
+function changeGuests(d){guestCount=Math.max(1,Math.min(20,guestCount+d));const el=document.getElementById('guestCount');el.textContent=guestCount;el.style.transform='scale(1.2)';el.style.transition='transform .15s ease';setTimeout(()=>el.style.transform='scale(1)',150)}
+
+function filterMenu(cat,btn){activeCat=cat;document.querySelectorAll('.menu-cat-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderMenu(cat)}
+function renderMenu(cat){const grid=document.getElementById('menuGrid'),empty=document.getElementById('menuEmpty');const items=cat==='semua'?MENU:MENU.filter(m=>m.cat===cat);if(!items.length){grid.innerHTML='';empty.classList.remove('hidden');return}empty.classList.add('hidden');grid.innerHTML=items.map(m=>{const inCart=cart.find(c=>c.id===m.id);return`<div class="menu-card bg-brand-cream/50 border border-black/5 rounded-lg p-3 flex gap-3" data-id="${m.id}"><img src="${m.img || 'https://picsum.photos/seed/placeholder/200/200.jpg'}" alt="${m.name}" class="w-20 h-20 rounded-md object-cover shrink-0 bg-brand-cream" onerror="this.src='https://picsum.photos/seed/placeholder/200/200.jpg'"> <div class="flex-1 min-w-0 flex flex-col justify-between"><div><p class="text-xs font-medium tracking-tight leading-tight truncate">${m.name}</p><p class="text-[10px] text-brand-gray leading-relaxed mt-0.5 line-clamp-2"></p></div><div class="flex items-center justify-between mt-1.5"><span class="text-xs font-medium text-brand-gold">${formatRp(m.price)}</span>${inCart?`<div class="flex items-center gap-1.5"><button type="button" onclick="updateCartQty(${m.id},-1)" class="qty-btn w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-brand-black"><iconify-icon icon="lucide:minus" width="12"></iconify-icon></button><span class="text-xs font-medium w-5 text-center">${inCart.qty}</span><button type="button" onclick="updateCartQty(${m.id},1)" class="qty-btn w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-brand-black"><iconify-icon icon="lucide:plus" width="12"></iconify-icon></button></div>`:`<button type="button" onclick="addToCart(${m.id})" class="add-btn text-[10px] font-medium tracking-wide px-3 py-1.5 rounded-full border border-black/10 text-brand-black">+ Tambah</button>`}</div></div></div>`}).join('')}
+
+function addToCart(id){const item=MENU.find(m=>m.id===id);const ex=cart.find(c=>c.id===id);if(ex){ex.qty++;if(isFood(item.cat)&&!ex.spiceLevel)ex.spiceLevel='tidak-pedas';if(isDrink(item.cat)&&!ex.temp)ex.temp='ice';}else{const obj={...item,qty:1};if(isFood(item.cat))obj.spiceLevel='tidak-pedas';if(isDrink(item.cat))obj.temp='ice';cart.push(obj)}renderMenu(activeCat);renderAllCarts();showToast(`${item.name} ditambahkan`,'success')}
+function updateCartQty(id,d){const item=cart.find(c=>c.id===id);if(!item)return;item.qty+=d;if(item.qty<=0)cart=cart.filter(c=>c.id!==id);renderMenu(activeCat);renderAllCarts()}
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);renderMenu(activeCat);renderAllCarts()}
+function getCartTotal(){return cart.reduce((s,c)=>s+c.price*c.qty,0)}
+function getCartCount(){return cart.reduce((s,c)=>s+c.qty,0)}
+function getServiceCharge(){return Math.round(getCartTotal()*0.05)}
+function getTaxAmount(){return Math.round((getCartTotal()+getServiceCharge())*0.10)}
+function getGrandTotalCalc(){return getCartTotal()+getServiceCharge()+getTaxAmount()}
+function renderCartItem(c){
+  let editHtml='';
+  if(isFood(c.cat)){
+    const spiceLabels={'pedas':'🌶 Pedas','pedas-sedang':'🌶 Pedas Sedang','tidak-pedas':'Tidak Pedas'};
+    editHtml=`<div class="mt-1.5 flex items-center gap-1.5 flex-wrap"><span class="text-[10px] text-brand-gray mr-1">Level:</span><button type="button" onclick="setSpiceLevel(${c.id},'pedas')" class="text-[10px] px-2 py-0.5 rounded-full border ${c.spiceLevel==='pedas'?'bg-brand-black text-white border-brand-black':'border-black/10 text-brand-black/70 hover:border-brand-gold'} transition-all duration-150">🌶 Pedas</button><button type="button" onclick="setSpiceLevel(${c.id},'pedas-sedang')" class="text-[10px] px-2 py-0.5 rounded-full border ${c.spiceLevel==='pedas-sedang'?'bg-brand-black text-white border-brand-black':'border-black/10 text-brand-black/70 hover:border-brand-gold'} transition-all duration-150">🌶 Sedang</button><button type="button" onclick="setSpiceLevel(${c.id},'tidak-pedas')" class="text-[10px] px-2 py-0.5 rounded-full border ${c.spiceLevel==='tidak-pedas'?'bg-brand-black text-white border-brand-black':'border-black/10 text-brand-black/70 hover:border-brand-gold'} transition-all duration-150">Tidak Pedas</button></div>`;
+  } else if(isDrink(c.cat)){
+    editHtml=`<div class="mt-1.5 flex items-center gap-1.5"><span class="text-[10px] text-brand-gray mr-1">Saji:</span><button type="button" onclick="setTemp(${c.id},'hot')" class="text-[10px] px-2 py-0.5 rounded-full border ${c.temp==='hot'?'bg-brand-black text-white border-brand-black':'border-black/10 text-brand-black/70 hover:border-brand-gold'} transition-all duration-150">🔥 Hot</button><button type="button" onclick="setTemp(${c.id},'ice')" class="text-[10px] px-2 py-0.5 rounded-full border ${c.temp==='ice'?'bg-brand-black text-white border-brand-black':'border-black/10 text-brand-black/70 hover:border-brand-gold'} transition-all duration-150">🧊 Ice</button></div>`;
+  }
+  return`<div class="py-2.5 ${c!==cart[0]?'border-t border-black/5':''}"><div class="flex items-center gap-3"><div class="flex-1 min-w-0"><p class="text-xs font-medium truncate">${c.name}</p><p class="text-[10px] text-brand-gray">${formatRp(c.price)} × ${c.qty}</p></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="updateCartQty(${c.id},-1)" class="qty-btn w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-brand-black"><iconify-icon icon="lucide:minus" width="12"></iconify-icon></button><span class="text-xs font-medium w-5 text-center">${c.qty}</span><button type="button" onclick="updateCartQty(${c.id},1)" class="qty-btn w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-brand-black"><iconify-icon icon="lucide:plus" width="12"></iconify-icon></button><button type="button" onclick="removeFromCart(${c.id})" class="text-brand-gray hover:text-red-500 transition-colors ml-1"><iconify-icon icon="lucide:trash-2" width="13"></iconify-icon></button></div><span class="text-xs font-medium text-brand-gold shrink-0 w-20 text-right">${formatRp(c.price*c.qty)}</span></div>${editHtml}</div>`;
+}
+function setSpiceLevel(id,level){
+  const item=cart.find(c=>c.id===id);if(item){item.spiceLevel=level;renderAllCarts()}}
+function setTemp(id,temp){
+  const item=cart.find(c=>c.id===id);if(item){item.temp=temp;renderAllCarts()}}
+function renderAllCarts(){
+  const count=getCartCount(),subtotal=getCartTotal(),service=getServiceCharge(),tax=getTaxAmount(),grandTotal=getGrandTotalCalc(),has=cart.length>0;
+  const dc=document.getElementById('cartDesktop'),de=document.getElementById('cartEmptyDesktop'),dt=document.getElementById('cartTotalDesktop'),dta=document.getElementById('cartTotalAmountDesktop'),dcc=document.getElementById('cartCountDesktop');if(has){dc.innerHTML=cart.map(renderCartItem).join('');dc.classList.remove('hidden');de.classList.add('hidden');dt.classList.remove('hidden');document.getElementById('cartSubtotalDesktop').textContent=formatRp(subtotal);document.getElementById('cartServiceDesktop').textContent=formatRp(service);document.getElementById('cartTaxDesktop').textContent=formatRp(tax);dta.textContent=formatRp(grandTotal);dcc.textContent=`${count} item`}else{dc.innerHTML='';dc.classList.add('hidden');de.classList.remove('hidden');dt.classList.add('hidden');dcc.textContent='0 item'}  
+  const bar=document.getElementById('mobileCartBar'),
+        badge=document.getElementById('mobileCartBadge'),
+        mt=document.getElementById('mobileCartTotal');
+      if(currentStep===3 && window.innerWidth < 1024){
+        bar.style.display='block';
+        badge.textContent=count;
+        mt.textContent=formatRp(grandTotal)
+        } 
+      else{
+        bar.style.display='none';}
+  const mc=document.getElementById('cartMobile'),me=document.getElementById('cartEmptyMobile'),mtm=document.getElementById('cartTotalMobile');if(has){mc.innerHTML=cart.map(renderCartItem).join('');mc.classList.remove('hidden');me.classList.add('hidden');mtm.classList.remove('hidden');document.getElementById('cartSubtotalMobile').textContent=formatRp(subtotal);document.getElementById('cartServiceMobile').textContent=formatRp(service);document.getElementById('cartTaxMobile').textContent=formatRp(tax);document.getElementById('cartGrandTotalMobile').textContent=formatRp(grandTotal)}else{mc.innerHTML='';mc.classList.add('hidden');me.classList.remove('hidden');mtm.classList.add('hidden')}}
+function toggleMobileCart(){mobileCartOpen=!mobileCartOpen;
+  const p=document.getElementById('mobileCartPanel'),ch=document.getElementById('mobileCartChevron');if(mobileCartOpen){p.classList.remove('hidden');ch.setAttribute('icon','lucide:chevron-down')}else{p.classList.add('hidden');ch.setAttribute('icon','lucide:chevron-up')}}
+
+function goToStep(step){
+  if(step===2){
+    if(!selectedBranch){document.getElementById('branchError').classList.remove('hidden');showToast('Silakan pilih cabang.','error');return}
+    document.getElementById('selectedBranchLabel').textContent=`${selectedBranch.name} — ${selectedBranch.address}`;
+    buildDynamicStartSlots();
+    selectedStartTime='';selectedEndTime='';
+    document.getElementById('resStartTime').value='';document.getElementById('resEndTime').value='';
+    document.getElementById('endTimeSection').classList.remove('open');document.getElementById('endTimeSlots').innerHTML='';
+    document.getElementById('durationBadge').textContent='';
+    document.querySelectorAll('#startTimeSlots .time-slot').forEach(function(s){s.classList.remove('active')});
+  }
+
+  currentStep=step;
+  for(let i=1;i<=4;i++)document.getElementById(`step${i}`).classList.add('hidden');
+  document.getElementById(`step${step}`).classList.remove('hidden');
+  for(let i=1;i<=4;i++){
+    const ind=document.getElementById(`stepInd${i}`),num=ind.querySelector('.step-num'),label=ind.querySelector('.step-label');
+    if(i<step){ind.classList.remove('opacity-40');num.className='step-num w-7 h-7 rounded-full bg-brand-gold text-white text-xs flex items-center justify-center font-medium';if(label)label.classList.remove('text-brand-gray')}
+    else if(i===step){ind.classList.remove('opacity-40');num.className='step-num w-7 h-7 rounded-full bg-brand-black text-white text-xs flex items-center justify-center font-medium';if(label)label.classList.remove('text-brand-gray')}
+    else{ind.classList.add('opacity-40');num.className='step-num w-7 h-7 rounded-full bg-black/10 text-brand-black text-xs flex items-center justify-center font-medium';if(label)label.classList.add('text-brand-gray')}
+  }
+
+  if(step===3){
+    renderAllCarts();
+  } else{
+    document.getElementById('mobileCartBar').style.display='none';
+    mobileCartOpen=false;
+    document.getElementById('mobileCartPanel').classList.add('hidden');
+  }
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const name = document.getElementById('resName').value.trim(),
+    email = document.getElementById('resEmail').value.trim(),
+    phone = document.getElementById('resPhone').value.trim(),
+    date = document.getElementById('resDate').value;
+  const occasion = document.getElementById('resOccasion'),
+    occasionText = occasion.options[occasion.selectedIndex].text,
+    notes = document.getElementById('resNotes').value.trim(),
+    area = document.querySelector('input[name="area"]:checked').value;
+
+  if (!name) { showToast('Masukkan nama lengkap.', 'error'); return }
+  if (!email || !email.includes('@')) { showToast('Masukkan email valid.', 'error'); return }
+  if (!phone || phone.length < 8) { showToast('Masukkan nomor WhatsApp valid.', 'error'); return }
+
+  const dateObj = new Date(date + 'T00:00:00'),
+    formattedDate = dateObj.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const areaLabels = { indoor: 'Indoor', outdoor: 'Outdoor', private: 'Private Room' },
+    duration = calcDuration(selectedStartTime, selectedEndTime),
+    bookingId = 'TGR-' + Date.now().toString(36).toUpperCase().slice(-6),
+    cartTotal = getCartTotal(),
+    serviceCharge = getServiceCharge(),
+    taxAmount = getTaxAmount(),
+    grandTotal = getGrandTotalCalc();
+
+  lastReservationData = {
+    bookingId, name, email, phone, formattedDate,
+    startTime: selectedStartTime, endTime: selectedEndTime, duration,
+    guests: guestCount, area: areaLabels[area],
+    occasion: occasion.value ? occasionText : '',
+    notes,
+    cartItems: [...cart],
+    cartTotal, serviceCharge, taxAmount, grandTotal,
+    branch: selectedBranch
+  };
+
+  const btn = document.getElementById('submitBtn'), orig = btn.innerHTML;
+  btn.innerHTML = '<iconify-icon icon="lucide:loader-2" width="16" class="animate-spin"></iconify-icon> Memproses...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    const pay = selectedBranch.payment;
+
+    let details = `<div class="flex justify-between items-center"><span class="text-brand-gray">Booking ID</span><span class="font-medium text-brand-gold">${bookingId}</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Cabang</span><span class="font-medium">${selectedBranch.name}</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Nama</span><span class="font-medium">${name}</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">WhatsApp</span><span class="font-medium">${phone}</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Tanggal</span><span class="font-medium">${formattedDate}</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Waktu</span><span class="font-medium">${selectedStartTime} – ${selectedEndTime} WIB</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Durasi</span><span class="font-medium">${duration}</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Tamu</span><span class="font-medium">${guestCount} orang</span></div>`;
+    details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Area</span><span class="font-medium">${areaLabels[area]}</span></div>`;
+
+    if (cart.length > 0) {
+      details += `<div class="pt-2 mt-2 border-t border-black/5"><span class="text-brand-gray block mb-2 text-[10px] tracking-widest uppercase">Pesanan Menu</span>`;
+            cart.forEach(c => {
+        let extra = '';
+        if(isFood(c.cat)){
+          const spiceLabels={'pedas':'🌶 Pedas','pedas-sedang':'🌶 Pedas Sedang','tidak-pedas':'Tidak Pedas'};
+          extra = ` (${spiceLabels[c.spiceLevel]||'Tidak Pedas'})`;
+        } else if(isDrink(c.cat)){
+          extra = ` (${c.temp==='hot'?'🔥 Hot':'🧊 Ice'})`;
+        }
+        details += `<div class="flex justify-between items-center text-xs"><span class="text-brand-black/80">${c.name}${extra} ×${c.qty}</span><span class="font-medium">${formatRp(c.price * c.qty)}</span></div>`;
+      });
+      details += `<div class="mt-2 pt-2 border-t border-black/5 space-y-1">`;
+      details += `<div class="flex justify-between items-center"><span class="text-brand-gray text-xs">Subtotal</span><span class="font-medium text-xs">${formatRp(cartTotal)}</span></div>`;
+      details += `<div class="flex justify-between items-center"><span class="text-brand-gray text-xs">Service (5%)</span><span class="font-medium text-xs">${formatRp(serviceCharge)}</span></div>`;
+      details += `<div class="flex justify-between items-center"><span class="text-brand-gray text-xs">Pajak (10%)</span><span class="font-medium text-xs">${formatRp(taxAmount)}</span></div>`;
+      details += `<div class="flex justify-between items-center pt-2 border-t border-black/5"><span class="font-medium text-sm">Grand Total</span><span class="font-medium text-brand-gold">${formatRp(grandTotal)}</span></div>`;
+      details += `</div></div>`;
+    }
+
+    if (occasion.value) details += `<div class="flex justify-between items-center"><span class="text-brand-gray">Acara</span><span class="font-medium">${occasionText}</span></div>`;
+    if (notes) details += `<div class="pt-2 border-t border-black/5"><span class="text-brand-gray block mb-1">Catatan</span><span class="font-light">${notes}</span></div>`;
+
+    document.getElementById('modalDetails').innerHTML = details;
+
+    let payHtml = `<div class="rek-box rounded-lg p-5"><div class="flex items-center gap-2 mb-4"><iconify-icon icon="lucide:credit-card" width="18" class="text-brand-gold"></iconify-icon><h4 class="text-sm font-medium tracking-tight">Pembayaran</h4><span class="ml-auto text-[10px] bg-brand-gold text-white px-2 py-0.5 rounded font-medium">Transfer Manual</span></div><div class="space-y-3"><div><p class="text-[10px] tracking-widest uppercase text-brand-gray mb-1">Bank</p><p class="text-sm font-medium">${pay.bank}</p></div><div><p class="text-[10px] tracking-widest uppercase text-brand-gray mb-1">Atas Nama</p><p class="text-sm font-medium">${pay.holder}</p></div><div><p class="text-[10px] tracking-widest uppercase text-brand-gray mb-1">Nomor Rekening</p><div class="flex items-center gap-2"><p id="rekNumber" class="text-lg font-medium tracking-wider text-brand-black" style="font-family:monospace,monospace">${formatRek(pay.number)}</p><button type="button" onclick="copyRek('${pay.number}')" class="copy-btn w-8 h-8 rounded-md border border-black/10 flex items-center justify-center text-brand-gray shrink-0" title="Salin nomor rekening"><iconify-icon icon="lucide:copy" width="14"></iconify-icon></button></div></div>`;
+
+    if (cart.length > 0) {
+      payHtml += `<div class="pt-3 border-t border-black/5 space-y-1.5">`;
+      payHtml += `<div class="flex justify-between items-center"><span class="text-xs text-brand-gray">Subtotal</span><span class="text-sm font-medium">${formatRp(cartTotal)}</span></div>`;
+      payHtml += `<div class="flex justify-between items-center"><span class="text-xs text-brand-gray">Service (5%)</span><span class="text-sm font-medium">${formatRp(serviceCharge)}</span></div>`;
+      payHtml += `<div class="flex justify-between items-center"><span class="text-xs text-brand-gray">Pajak (10%)</span><span class="text-sm font-medium">${formatRp(taxAmount)}</span></div>`;
+      payHtml += `<div class="flex justify-between items-center mt-2 pt-2 border-t border-black/5"><span class="text-xs text-brand-gray">Total yang harus dibayar</span><span class="text-lg font-serif font-medium text-brand-gold">${formatRp(grandTotal)}</span></div>`;
+      payHtml += `</div>`;
+    }
+
+    payHtml += `<p class="text-[10px] text-brand-gray mt-3 leading-relaxed"><iconify-icon icon="lucide:info" width="11" class="inline mr-0.5"></iconify-icon>Transfer sesuai nominal Grand Total di atas, lalu kirim bukti transfer via WhatsApp admin.</p></div></div>`;
+
+    document.getElementById('modalPayment').innerHTML = payHtml;
+    document.getElementById('confirmModal').classList.remove('hidden');
+    document.getElementById('confirmModal').classList.add('flex');
+
+    document.getElementById('reservationForm').reset();
+    selectedStartTime = '';
+    selectedEndTime = '';
+    guestCount = 2;
+    selectedBranch = null;
+    document.getElementById('guestCount').textContent = 2;
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+    document.querySelector('input[name="area"][value="indoor"]').checked = true;
+    document.getElementById('endTimeSection').classList.remove('open');
+    document.getElementById('endTimeSlots').innerHTML = '';
+    document.getElementById('durationBadge').textContent = '';
+    document.getElementById('resStartTime').value = '';
+    document.getElementById('resEndTime').value = '';
+    cart = [];
+    setMinDate();
+    renderBranches();
+    goToStep(1);
+  }, 1500);
+}
+
+function sendToWhatsApp() {
+  if (!lastReservationData) return;
+  const d = lastReservationData, pay = d.branch.payment;
+  let msg = `📌 *RESERVASI BARU - Kopi Insight*\n━━━━━━━━━━━━━━━━━━━━\n\n`;
+  msg += `🏪 Cabang: *${d.branch.name}*\n`;
+  msg += `📍 ${d.branch.address}\n`;
+  msg += `📦 Booking ID: *${d.bookingId}*\n`;
+  msg += `👤 Nama: *${d.name}*\n`;
+  msg += `📱 WhatsApp: *${d.phone}*\n`;
+  msg += `📧 Email: ${d.email}\n\n`;
+  msg += `📅 Tanggal: *${d.formattedDate}*\n`;
+  msg += `🕐 Waktu: *${d.startTime} – ${d.endTime} WIB*\n`;
+  msg += `⏱ Durasi: *${d.duration}*\n`;
+  msg += `👥 Tamu: *${d.guests} orang*\n`;
+  msg += `📍 Area: *${d.area}*\n`;
+  if (d.occasion) msg += `🎉 Acara: *${d.occasion}*\n`;
+
+  if (d.cartItems.length > 0) {
+    msg += `\n🍽 *PESANAN MENU:*\n`;
+    d.cartItems.forEach(c => {
+      let extra = '';
+      if(isFood(c.cat)){
+        const spiceLabels={'pedas':'🌶 Pedas','pedas-sedang':'🌶 Sedang','tidak-pedas':'Tidak Pedas'};
+        extra = ` (${spiceLabels[c.spiceLevel]||'Tidak Pedas'})`;
+      } else if(isDrink(c.cat)){
+        extra = ` (${c.temp==='hot'?'Hot':'Ice'})`;
+      }
+      msg += `   • ${c.name}${extra} ×${c.qty} — ${formatRp(c.price * c.qty)}\n`;
+    });
+    msg += `   ─────────────\n`;
+    msg += `   Subtotal: ${formatRp(d.cartTotal)}\n`;
+    msg += `   Service (5%): ${formatRp(d.serviceCharge)}\n`;
+    msg += `   Pajak (10%): ${formatRp(d.taxAmount)}\n`;
+    msg += `   *Grand Total: ${formatRp(d.grandTotal)}*\n`;
+  }
+
+  if (d.notes) msg += `\n📝 Catatan:\n_${d.notes}_\n`;
+
+  msg += `\n💳 *PEMBAYARAN:*\n`;
+  msg += `   Bank: ${pay.bank}\n`;
+  msg += `   Atas Nama: ${pay.holder}\n`;
+  msg += `   No. Rek: *${pay.number}*\n`;
+  if (d.cartItems.length > 0) msg += `   Total Bayar: *${formatRp(d.grandTotal)}*\n`;
+  msg += `\n━━━━━━━━━━━━━━━━━━━━\n⚡ Dikirim melalui website reservasi`;
+
+  window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, '_blank');
+  showToast('Membuka WhatsApp...', 'success');
+}
+
+function closeModal(){document.getElementById('confirmModal').classList.add('hidden');document.getElementById('confirmModal').classList.remove('flex');window.scrollTo({top:0,behavior:'smooth'})}
+function showToast(msg,type='info'){const c=document.getElementById('toastContainer'),t=document.createElement('div');const colors={error:'bg-red-50 border-red-200 text-red-800',success:'bg-green-50 border-green-200 text-green-800',info:'bg-blue-50 border-blue-200 text-blue-800'};const icons={error:'lucide:alert-circle',success:'lucide:check-circle',info:'lucide:info'};t.className=`toast-enter flex items-center gap-3 px-5 py-3 rounded-lg border shadow-sm text-sm ${colors[type]}`;t.innerHTML=`<iconify-icon icon="${icons[type]}" width="18"></iconify-icon><span>${msg}</span>`;c.appendChild(t);setTimeout(()=>{t.classList.remove('toast-enter');t.classList.add('toast-exit');setTimeout(()=>t.remove(),300)},3000)}
+function initScrollReveal(){const o=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting)en.target.classList.add('visible')})},{threshold:0.1});document.querySelectorAll('.reveal').forEach(el=>o.observe(el))}
+const sects=document.querySelectorAll('section[id]');window.addEventListener('scroll',()=>{const sy=window.scrollY+100;sects.forEach(s=>{const t=s.offsetTop,h=s.offsetHeight,id=s.getAttribute('id'),l=document.querySelector(`nav a[href="#${id}"]`);if(l){if(sy>=t&&sy<t+h){l.classList.add('text-brand-gold');l.classList.remove('text-brand-black/80')}else{l.classList.remove('text-brand-gold');l.classList.add('text-brand-black/80')}}})});
+
+// map //
+
+const MAP_DATA={
+  'baros-cimahi':{name:'Kopi Insight Baros Cimahi',addr:'Jl. HMS Mintareja Sarjana Hukum No.1, Baros, Cimahi Tengah',query:'Kopi+Insight+Baros+Cimahi'},
+  'soreang':{name:'Kopi Insight Soreang',addr:'Jl. Raya Soreang - Banjaran No.10-319, Soreang',query:'Kopi+Insight+Soreang+Bandung'},
+  'mustika-jaya':{name:'Kopi Insight Mustika Jaya',addr:'Jl. Raya Bantar Gebang - Setu, Cimuning, Mustika Jaya',query:'Kopi+Insight+Mustika+Jaya+Bekasi'},
+  'jati-asih':{name:'Kopi Insight Jati Asih',addr:'Jl. Raya Jatiasih, Jatirasa, Jatiasih',query:'Kopi+Insight+Jati+Asih+Bekasi'},
+  'agus-salim':{name:'Kopi Insight Agus Salim',addr:'Jl. KH. Agus Salim No.5, Bekasi Jaya, Bekasi Timur',query:'Kopi+Insight+Agus+Salim+Bekasi'},
+  'baleendah':{name:'Delapan Belas Coffee Baleendah',addr:'Jl. Jaksa Naranata No.69-68, Baleendah',query:'Delapan+Belas+Coffee+Baleendah'}
+};
+
+function showMap(id){
+  const d=MAP_DATA[id];if(!d)return;
+  document.getElementById('mapFrame').src='https://maps.google.com/maps?q='+d.query+'&t=&z=15&ie=UTF8&iwloc=&output=embed';
+  document.getElementById('mapBranchName').textContent=d.name;
+  document.getElementById('mapBranchAddr').textContent=d.addr;
+  document.getElementById('mapDirectionsLink').href='https://www.google.com/maps/dir/?api=1&destination='+d.query;
+  document.querySelectorAll('.map-branch-btn').forEach(function(b){b.classList.remove('active')});
+  event.target.classList.add('active');
+}
+
+function openLightbox(title, desc, imgUrl, isReview, isBranch) {
+  const overlay = document.getElementById('lightboxOverlay');
+  const img = document.getElementById('lightboxImg');
+  const body = document.getElementById('lightboxBody');
+  
+  document.getElementById('lightboxTitle').textContent = title;
+  document.getElementById('lightboxDesc').textContent = desc || '';
+
+  if (imgUrl) {
+    img.src = imgUrl;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+
+  if (isReview) {
+    // Tampilkan Review Google Palsu/Template (Nanti kamu bisa ganti teksnya)
+    body.innerHTML = `
+      <div class="space-y-4 border-t border-black/5 pt-4">
+        <div class="flex gap-3"><div class="w-8 h-8 rounded-full bg-brand-cream flex items-center justify-center shrink-0"><span class="text-xs font-medium text-brand-gold">A</span></div><div><div class="flex gap-0.5 mb-1">${'<iconify-icon icon="lucide:star" width="12" class="text-brand-gold"></iconify-icon>'.repeat(5)}</div><p class="text-xs text-brand-black/80">"Tempatnya nyaman banget, coffeenya juara, live musicnya bikin betah!"</p><p class="text-[10px] text-brand-gray mt-1">- Andi Pratama</p></div></div>
+        <div class="flex gap-3"><div class="w-8 h-8 rounded-full bg-brand-cream flex items-center justify-center shrink-0"><span class="text-xs font-medium text-brand-gold">S</span></div><div><div class="flex gap-0.5 mb-1">${'<iconify-icon icon="lucide:star" width="12" class="text-brand-gold"></iconify-icon>'.repeat(5)}</div><p class="text-xs text-brand-black/80">"Pelayanan ramah, parkir luas. Cocok buat nongkrong sama keluarga."</p><p class="text-[10px] text-brand-gray mt-1">- Siti Nurhaliza</p></div></div>
+      </div>`;
+  } else if (isBranch) {
+    // Tampilkan Grid 6 Cabang
+    body.innerHTML = `<div class="grid grid-cols-2 gap-3 border-t border-black/5 pt-4">
+      ${BRANCHES.map(b => `<div class="rounded-md overflow-hidden border border-black/5"><img src="${b.img}" class="w-full h-24 object-cover"><div class="p-2 bg-brand-cream"><p class="text-[10px] font-medium leading-tight">${b.name}</p><p class="text-[9px] text-brand-gray">${b.area}</p></div></div>`).join('')}
+    </div>`;
+  } else {
+    body.innerHTML = '';
+  }
+
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('lightboxOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+</script>
+</body>
+</html>
